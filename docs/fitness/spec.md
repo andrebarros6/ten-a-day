@@ -1,8 +1,7 @@
 # Fitness app design v1: flows, screens and data model
 
-**Status: draft, in progress.** Exported 8 December 2026 from the [design Claude Doc](https://claude.ai/artifact/51cUFGjMfB3vYVK3JAcwS4). The design is still being worked on; this file will be updated when it is approved. Until then the Claude Doc is the latest version.
+**Status: draft, in progress.** Synced 8 December 2026 from the [design Claude Doc](https://claude.ai/artifact/51cUFGjMfB3vYVK3JAcwS4). The design is still being worked on; this file will be updated when it is approved. Until then the Claude Doc is the latest version.
 
-> **Conflict to resolve.** The "Product shape" and "Data model" sections below assume Uberman runs on Supabase with sign-in. It does not: per `/spec.md` and `/prd.md` (decisions of 2026-10-11), Uberman has no backend and no accounts, and stores everything in `localStorage`. Either the fitness tabs stay local-first like Uberman, or the project adds a backend. See open question 3 and `prd.md` in this folder.
 
 ## Summary
 
@@ -16,7 +15,7 @@ This draft builds on the approved [research](research.md). Every guess is marked
 
 ## Product shape
 
-Recommended: build it inside Uberman, one app and one account, rather than a second app that syncs **(guess, open question 3)**. Uberman already runs on Next.js, Supabase and Vercel with a sign-in that merges local data, so the new tabs reuse its account, schedule and theme. The research needs sleep data to drive training and calories, and one data store makes that a query instead of a sync.
+Build it inside Uberman as new tabs, one app rather than a second app that syncs **(decided by the owner: local-first for now)**. Uberman runs on Next.js and Vercel with no backend: no accounts, and all data in the browser's `localStorage`. So v1 stays local-first on the same device store, and the new tabs read Uberman's sleep ticks and wake and bed times directly. Sign-in and sync across devices are out of scope for now; v1 focuses on the design and how the app works.
 
 | Tab | What it holds | New or existing |
 | --- | --- | --- |
@@ -48,7 +47,7 @@ V1 has 8 onboarding steps and 9 main screens. The mockup covers the ones marked 
 | O4 | Body fat target | Current and target % sliders, target weight, three pace options with weeks and finish date | Yes |
 | O5 | Training setup | Equipment (gym, home with kit checklist, bodyweight), days a week 2 to 6, session length, experience | Yes |
 | O6 | Health check | Medical conditions, pregnancy, eating disorder history; any yes points to a professional and turns off the deficit | Yes |
-| O7 | Day schedule | Wake and bed times, imported from Uberman when signed in | Yes |
+| O7 | Day schedule | Wake and bed times, read from Uberman's settings on the same device | Yes |
 | O8 | Your plan | Calories, macros, weekly split, finish date; Confirm | Yes |
 | M1 | Today | Light rail with protocols, workout row and food row; readiness chip from sleep | Yes |
 | M2 | Week plan | Days with session names, cardio and steps target | Yes |
@@ -58,7 +57,7 @@ V1 has 8 onboarding steps and 9 main screens. The mockup covers the ones marked 
 | M6 | Progress | Body fat path to target, 7-day weight average, waist, strength trend | Yes |
 | M7 | Weekly check-in | Weight, waist, optional body fat reading, same device and time | No |
 | M8 | Recalibration | Every 2 weeks: what changed and why (new calories, diet break offer) | No |
-| M9 | Settings | Goal, target, equipment, days, units, account | No |
+| M9 | Settings | Goal, target, equipment, days, units, delete data | No |
 
 ## Engine rules
 
@@ -86,7 +85,7 @@ The goal preset sets the numbers; the structure is shared. Defaults below take t
 
 ## Data model
 
-Twelve Postgres tables in Uberman's Supabase project, keyed on the same user id, with local-first storage and the same merge rule Uberman uses **(guess, depends on open question 3)**. Uberman's existing day ticks and wake and bed times are read, not copied.
+Twelve record types kept in the browser's `localStorage` next to Uberman's state, using the merge rule Uberman already has. They are shaped as tables so they can move to Postgres unchanged if a backend is added later. Uberman's day ticks and wake and bed times are read, not copied.
 
 | Table | Main fields | Written when |
 | --- | --- | --- |
@@ -122,10 +121,11 @@ Type: Bricolage Grotesque for headings and row titles, IBM Plex Sans for body, I
 
 ## Assumptions and open questions
 
-Three answers from the owner change the design; the mockup uses the guess in brackets until then.
+Two answers from the owner change the design; the mockup uses the guess in brackets until then.
 
 1. The owner's weight, height, age and body fat measurement method. The mockup uses 85 kg, 180 cm, 35 years, which gives a target of about 76 kg and 15 weeks at 0.75% a week. (Guess: smart scale.)
 2. Secondary goal in v1, or one goal only? (Guess: allowed, training only.)
-3. One app and account with Uberman, or two apps that sync? (Guess: one app, new tabs inside Uberman.) See the conflict note at the top: Uberman currently has no accounts.
+
+Decided on 8 December 2026: the app lives inside Uberman as new tabs, local-first with no accounts or backend for now.
 
 Smaller assumptions, easy to change: units default to metric; food logging in v1 is quick-add by meal (no food database); the exercise library starts with about 60 exercises across 8 patterns; daily weigh-ins are optional and the weekly check-in is the minimum. Nothing is coded or pushed until the design is approved.

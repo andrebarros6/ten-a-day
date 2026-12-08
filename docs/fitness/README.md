@@ -9,6 +9,6 @@ Planning docs for the training and nutrition part of Uberman: a goal selector (f
 | --- | --- | --- |
 | [research.md](research.md) | Evidence on training and nutrition by goal, with sources | Approved 2026-12-08 |
 | [prd.md](prd.md) | Scope, behaviour rules and acceptance checks | Draft |
-| [spec.md](spec.md) | Flows, screens, engine defaults, data model and visual design | Draft, in progress |
+| [spec.md](spec.md) | Flows, screens, engine defaults, data model and visual design | Draft, in progress (local-first decided) |
 
 The app's own docs (`/BRIEF.md`, `/prd.md`, `/spec.md`) still describe the ten-protocol checklist. Where they conflict with these files, the root docs win until the fitness design is approved.

@@ -1,6 +1,6 @@
 # Uberman Fitness: PRD
 
-**Status: draft, 8 December 2026.** Scope, behaviour rules and acceptance checks for the training and nutrition part of Uberman. Drafted from the approved [research](research.md) and the owner's scope answers. How it looks and how the data is laid out are in [spec.md](spec.md), which is still in progress. Where this file and the spec differ, raise it; neither wins by default until the design is approved.
+**Status: draft, 8 December 2026.** Scope, behaviour rules and acceptance checks for the training and nutrition part of Uberman. Drafted from the approved [research](research.md) and the owner's scope answers. How it looks and how the data is laid out are in [spec.md](spec.md), which is still in progress. Where this file and the spec differ, raise it; neither wins by default until the design is approved. Decided so far: the app lives inside Uberman as new tabs, local-first.
 
 ## Opening principle
 
@@ -37,7 +37,7 @@ This line opens onboarding and the About page. Keep it word for word.
 - **Nutrition v2:** recipes scaled to hit the day's macros, filtered by diet preference (vegetarian, low-carb and so on, treated as preferences, not goals).
 - **Nutrition v3:** a weekly meal plan built from v2 recipes, plus a merged shopping list.
 - Lengthened-partial reps and other weak-evidence methods as options, not defaults.
-- Sync across devices, if the project adds a backend.
+- Sign-in and sync across devices. Out of scope while the app is local-first; the data shapes allow adding a backend later.
 
 ### Out of scope
 
@@ -90,14 +90,18 @@ This line opens onboarding and the About page. Keep it word for word.
 
 ## Data
 
-Uberman today has no backend and no accounts; everything is in `localStorage` (see `/prd.md`, decisions of 2026-10-11). The draft spec assumes Supabase tables. Until open item 3 is decided, build v1 local-first under a `tenaday.fitness.*` key prefix, so it can move to a backend later without changing behaviour. The table list in `spec.md` is the target shape.
+**Decided 2026-12-08: local-first.** Like Uberman today (see `/prd.md`, decisions of 2026-10-11), the fitness tabs have no backend and no accounts. Everything is stored in the browser's `localStorage` under a `tenaday.fitness.*` key prefix, next to Uberman's own `tenaday.*` keys, and uses Uberman's existing merge rule for changes made in another tab.
+
+- Read Uberman's wake and bed times, sleep ticks and 7-day score from its existing keys; do not copy them.
+- Write the "Train early" and food protocol ticks through Uberman's own tick store, so both views stay in step.
+- The record types in `spec.md` are shaped as tables so they can move to a backend unchanged if one is added later.
+- The Privacy page's delete control also deletes the fitness data.
 
 ## Open items
 
 1. The owner's real weight, height and body fat measurement method, to replace the 85 kg worked example.
 2. Secondary goal in v1, or one goal only? Draft spec assumes allowed, and that it changes training only, never calories.
-3. One app with a shared data store (local-first, as Uberman is now), or add a backend and accounts? This decides whether the spec's Supabase data model applies.
-4. Exact default numbers per goal are taken from the middle of each research range and marked as guesses in the spec.
+3. Exact default numbers per goal are taken from the middle of each research range and marked as guesses in the spec.
 
 ## Acceptance checks
 
@@ -110,5 +114,6 @@ Uberman today has no backend and no accounts; everything is in `localStorage` (s
 - Three unticked sleep nights in a row show reduced sets and a slower pace on the next plan.
 - Any health-check yes turns off the deficit and shows the professional note.
 - Logging a workout ticks "Train early" in Uberman for that day.
+- All fitness data stays on the device: no network requests carry it, and deleting data on the Privacy page removes every `tenaday.fitness.*` key.
 - No horizontal scroll at 360 px; all text readable in both themes.
 - Unit tests cover the calorie, macro, body fat timeline, progression and recalibration functions.
