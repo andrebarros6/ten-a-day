@@ -1,0 +1,114 @@
+# Uberman Fitness: PRD
+
+**Status: draft, 8 December 2026.** Scope, behaviour rules and acceptance checks for the training and nutrition part of Uberman. Drafted from the approved [research](research.md) and the owner's scope answers. How it looks and how the data is laid out are in [spec.md](spec.md), which is still in progress. Where this file and the spec differ, raise it; neither wins by default until the design is approved.
+
+## Opening principle
+
+**Weight and fat loss is done at the table, muscle and fitness is done at the gym.**
+
+Caveat: lifting and enough protein during a deficit decide whether the weight lost is fat or muscle.
+
+This line opens onboarding and the About page. Keep it word for word.
+
+## Product
+
+- **User:** someone already using Uberman, or new to it, who wants a training plan and a food target that match one goal, without designing a program themselves.
+- **Core loop:** pick a goal and a body fat target once; each day see today's workout and food target next to the ten protocols; log sets and meals; every 2 weeks the app corrects calories and training from real weight and performance.
+- **Relationship to Uberman:** one daily view. Uberman's sleep data sets training readiness; logging a workout ticks "Train early" and hitting protein ticks "Eat for steady energy, walk after meals".
+- **Honesty rule (carried over from Uberman):** every rule that rests on weak evidence or a practical guess says so in the app. Body fat readings are shown as estimates and trends, never as exact numbers.
+
+## Scope
+
+### Version 1 (build this)
+
+1. **Goal selector** on the start screen: fat loss, hypertrophy, strength, endurance, general health. One primary goal is required. A secondary goal is an open question (see Open items).
+2. **Body fat target picker:** current body fat % (or "I don't know" with a waist-based estimate) and target %. Shows target weight, weeks needed at 0.5%, 0.75% and 1% a week, and a finish date. The user picks a pace.
+3. **Equipment setting:** gym, home (with a kit checklist: dumbbells, bands, bench, pull-up bar) or bodyweight. Every exercise shown is filtered by this setting.
+4. **Weekly training plan** from one shared engine with five goal presets, for 2 to 6 days a week (see Behaviour rules).
+5. **Session logger:** target sets, reps and reps in reserve (RIR); last time's numbers; a suggested load; a swap to another exercise of the same pattern that fits the equipment.
+6. **Nutrition v1: calories and macros.** A daily calorie, protein, fat and carb target, with training-day and rest-day variants for strength and endurance. Quick-add logging by meal; no food database.
+7. **Progress:** 7-day average weight, waist, optional body fat reading, body fat path to target, strength trend per main lift.
+8. **Recalibration every 2 weeks** with a short message saying what changed and why.
+9. **Health check in onboarding:** medical conditions, pregnancy, eating disorder history.
+10. **Uberman link:** reuse wake and bed times; read sleep ticks and the 7-day score; write ticks for "Train early" and the food protocol.
+
+### Later (do not build yet, but do not block)
+
+- **Nutrition v2:** recipes scaled to hit the day's macros, filtered by diet preference (vegetarian, low-carb and so on, treated as preferences, not goals).
+- **Nutrition v3:** a weekly meal plan built from v2 recipes, plus a merged shopping list.
+- Lengthened-partial reps and other weak-evidence methods as options, not defaults.
+- Sync across devices, if the project adds a backend.
+
+### Out of scope
+
+- Supplements, cold exposure and medication.
+- Medical advice. The "not medical advice" note from Uberman covers these tabs too.
+
+## Behaviour rules
+
+### Training engine
+
+- Each muscle is trained about 2 times a week.
+- Weekly hard sets per muscle by experience: beginner 8 to 12, intermediate 12 to 18, adjusted by goal (spec table "Engine rules").
+- Sets end 1 to 3 reps short of failure by default. Strength main lifts work at 75 to 90% of 1-rep max (about 2 to 6 reps).
+- Endurance: about 75 to 80% of cardio sessions easy, 1 to 2 interval sessions, 2 heavy lifting sessions.
+- General health: at least 150 minutes of moderate cardio and 2 full-body strength sessions a week.
+- Hard cardio and heavy lifting for the strength goal are scheduled at least 3 hours apart.
+- Equipment changes the exercises, never the week's structure.
+
+### Progression
+
+- Double progression: when every set hits the top of the rep range at the target RIR, the next session adds the smallest load step (2.5 kg barbell, 1 to 2 kg dumbbell). Bodyweight moves go to the next harder progression.
+
+### Calories and macros
+
+- Resting energy: Katch-McArdle when body fat % is entered, otherwise Mifflin-St Jeor. Multiply by an activity factor from training days and steps.
+- Protein is set first (g/kg by goal), then fat, then carbs fill the rest.
+- Fat loss deficit comes from the chosen pace: weekly loss in kg × 7,700 ÷ 7 kcal a day.
+
+### Body fat target
+
+- Target weight = current weight × (1 − current BF) ÷ (1 − target BF), assuming lean mass is kept.
+- Weeks = ln(target weight ÷ current weight) ÷ ln(1 − weekly rate).
+- The finish date adds a diet break buffer when breaks are on.
+
+### Recalibration (every 2 weeks)
+
+- Compare the 7-day average weight change with the planned pace. If it is off by more than 25%, move calories by the gap, at most 150 kcal per step.
+- After 8 to 12 weeks in a deficit, offer a 1 to 2 week diet break at maintenance.
+
+### Readiness from Uberman
+
+- Three or more nights in a row with the sleep protocol unticked, or a 7-day score under 5: hold loads, cut 1 set per exercise, and slow fat loss pace to 0.5% a week until it recovers.
+
+### Guardrails
+
+- Loss is capped at 1% of body weight a week and gain at 0.5%.
+- Calories never go below resting energy.
+- Strength down 3 sessions in a row raises a flag suggesting a smaller deficit or more sleep.
+- Any yes in the health check turns off deficits and shows a note to see a professional.
+
+## Data
+
+Uberman today has no backend and no accounts; everything is in `localStorage` (see `/prd.md`, decisions of 2026-10-11). The draft spec assumes Supabase tables. Until open item 3 is decided, build v1 local-first under a `tenaday.fitness.*` key prefix, so it can move to a backend later without changing behaviour. The table list in `spec.md` is the target shape.
+
+## Open items
+
+1. The owner's real weight, height and body fat measurement method, to replace the 85 kg worked example.
+2. Secondary goal in v1, or one goal only? Draft spec assumes allowed, and that it changes training only, never calories.
+3. One app with a shared data store (local-first, as Uberman is now), or add a backend and accounts? This decides whether the spec's Supabase data model applies.
+4. Exact default numbers per goal are taken from the middle of each research range and marked as guesses in the spec.
+
+## Acceptance checks
+
+- Onboarding opens with the opening principle and caveat, word for word.
+- Each of the five goals produces a different week; switching equipment from gym to bodyweight changes exercises but not the number or type of sessions.
+- An 85 kg user at 23% body fat targeting 14% sees a target weight of about 76 kg and about 22, 15 and 11 weeks at 0.5%, 0.75% and 1% a week.
+- Calories never fall below resting energy, and the planned loss rate never exceeds 1% a week.
+- Logging every set at the top of the rep range at target RIR raises the next session's suggested load by one step.
+- A 2-week weight trend 30% slower than planned changes calories by no more than 150 kcal.
+- Three unticked sleep nights in a row show reduced sets and a slower pace on the next plan.
+- Any health-check yes turns off the deficit and shows the professional note.
+- Logging a workout ticks "Train early" in Uberman for that day.
+- No horizontal scroll at 360 px; all text readable in both themes.
+- Unit tests cover the calorie, macro, body fat timeline, progression and recalibration functions.
