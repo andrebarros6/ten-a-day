@@ -4,7 +4,7 @@ Exported 8 December 2026 from the [research Claude Doc](https://claude.ai/artifa
 
 ## Opening principle
 
-**Weight and fat loss is done at the table, muscle and fitness is done at the gym.**
+**Fat loss is done at the table. Muscle is done at the gym.**
 
 Caveat: lifting and enough protein during a deficit decide whether the weight lost is fat or muscle. Without them, a large share of the loss can be muscle ([Sardeli et al. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5946208); [Nedeltcheva et al. 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2951287)).
 
