@@ -7,7 +7,7 @@
 
 V1 is one shared engine with five goal presets, added to Uberman as new tabs, so sleep, training and food live in one daily view. The user picks a goal and a body fat target, the app sets a weekly training plan filtered by equipment and a daily calorie and macro target, then corrects both every 2 weeks from real weight and performance.
 
-**Weight and fat loss is done at the table, muscle and fitness is done at the gym.**
+**Fat loss is done at the table. Muscle is done at the gym.**
 
 Caveat: lifting and enough protein during a deficit decide whether the weight lost is fat or muscle.
 
