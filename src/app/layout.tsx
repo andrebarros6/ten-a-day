@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Streak, Tabs } from "@/components/chrome";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { VisitorCount } from "@/components/visitor-count";
 import { meta } from "@/lib/content";
 import { m } from "@/lib/labels";
 import { APP_URL, REPO_URL } from "@/lib/site";
@@ -84,6 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </footer>
         </div>
+        <VisitorCount />
       </body>
     </html>
   );
