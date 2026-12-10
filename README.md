@@ -16,7 +16,7 @@ A daily checklist for the ten protocols Andrew Huberman set out on The Diary Of 
 
 ## Your data
 
-There is no server, no account and no analytics. Your times and ticks are kept in your browser's local storage and never leave your device. The Privacy page has a button that deletes them.
+There is no server and no account. Page views are counted with cookieless Vercel Web Analytics. Your times and ticks are kept in your browser's local storage and never leave your device. The Privacy page has a button that deletes them.
 
 The trade-off is that nothing syncs between devices.
 

@@ -9,7 +9,7 @@ These were agreed with the owner after the brief was written. Where they differ 
 - **No backend.** No Supabase and no accounts. Ticks and times are stored in `localStorage` only.
 - **Open source.** The code is public on GitHub under the MIT licence so anyone can run their own copy.
 - **Static export.** The app builds to plain files that any static host can serve.
-- **Privacy by construction.** Nothing a user enters leaves their device. There is no analytics.
+- **Privacy by construction.** Nothing a user enters leaves their device. Page views are counted with cookieless Vercel Web Analytics (path only, query string dropped); no logged data is ever sent.
 
 ## Decisions 2026-10-21
 
