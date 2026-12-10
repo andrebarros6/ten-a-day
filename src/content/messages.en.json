@@ -2,6 +2,7 @@
   "nav": {
     "label": "Sections",
     "today": "Today",
+    "train": "Workouts",
     "supplements": "Supplements",
     "about": "About"
   },
@@ -65,7 +66,11 @@
     "num": "Protocol {nn} of 10",
     "evidence": "Evidence:",
     "evidenceTitle": "How well the research supports this protocol",
-    "levels": { "strong": "Strong", "moderate": "Moderate", "early": "Early" },
+    "levels": {
+      "strong": "Strong",
+      "moderate": "Moderate",
+      "early": "Early"
+    },
     "doThis": "Do this",
     "badDay": "On a bad day:",
     "why": "Why it works",
@@ -151,7 +156,7 @@
       {
         "title": "What is stored",
         "body": [
-          "Your wake time, your bed time and which protocols you ticked on which day, for up to 180 days. Your theme choice. A random code for your share link, and the code of the link you arrived through if there was one.",
+          "Your wake time, your bed time and which protocols you ticked on which day, for up to 180 days. Your training setup (goal, equipment, schedule, age, sex and any best sets you enter) and the sets you log. Your theme choice. A random code for your share link, and the code of the link you arrived through if there was one.",
           "All of it is kept in this browser's local storage. None of it is sent to a server."
         ]
       },
@@ -181,7 +186,7 @@
       }
     ],
     "deleteTitle": "Delete your data",
-    "deleteBody": "This removes your times, every tick and your share code from this browser. It cannot be undone. Data in other browsers or devices is not affected, because they do not share anything.",
+    "deleteBody": "This removes your times, every tick, your training plan, your logged sets and your share code from this browser. It cannot be undone. Data in other browsers or devices is not affected, because they do not share anything.",
     "deleteButton": "Delete my data on this device",
     "deleteConfirm": "Delete all Uberman data stored in this browser?",
     "deleted": "Deleted. Nothing from this app is stored in this browser now."
@@ -216,10 +221,173 @@
       },
       {
         "title": "Licence",
-        "body": [
-          "The source code is available under the MIT licence."
-        ]
+        "body": ["The source code is available under the MIT licence."]
       }
     ]
+  },
+  "train": {
+    "title": "Workouts",
+    "intro": "A weekly lifting plan for one goal, built from your equipment and time, with each set logged here so the next session knows what to try.",
+    "setup": {
+      "goal": "What is your main goal?",
+      "goals": {
+        "fatloss": ["Lose fat", "Keep muscle while you eat less"],
+        "hypertrophy": ["Build muscle", "Moderate reps, close to the limit"],
+        "strength": ["Get stronger", "Heavier, fewer reps on the main lifts"],
+        "endurance": ["Endurance", "Mostly easy cardio, two lifting days"],
+        "health": ["General health", "Full-body lifting and 150 minutes of cardio"]
+      },
+      "level": "How fast do you progress?",
+      "levelHint": "This matters more than how many years you have trained.",
+      "levels": {
+        "beginner": ["Beginner", "New to lifting, or still adding weight most sessions"],
+        "intermediate": ["Intermediate", "Progress comes week to week"],
+        "advanced": ["Advanced", "Progress takes months"]
+      },
+      "days": "How many days a week?",
+      "daysHint": "Choose what you can keep up in a bad week, not your best week.",
+      "minutes": "How long is a session?",
+      "minutesHint": "Minutes, warm-up included.",
+      "equipment": "What can you train with?",
+      "equipments": {
+        "gym": ["Gym", "Barbells, dumbbells, cables, machines"],
+        "home": ["Home", "Tick what you have"],
+        "bodyweight": ["Bodyweight", "No equipment at all"]
+      },
+      "kit": {
+        "dumbbells": "Dumbbells",
+        "bench": "A bench",
+        "pullupbar": "Pull-up bar",
+        "bands": "Resistance bands",
+        "barbell": "Barbell and rack"
+      },
+      "age": "Age",
+      "sex": "Sex",
+      "sexHint": "Only used to guess starting weights.",
+      "sexes": {
+        "male": "Male",
+        "female": "Female",
+        "na": "Prefer not to say"
+      },
+      "units": "Units",
+      "more": "Fine-tune",
+      "moreHint": "Optional. Better starting weights, injuries, focus.",
+      "lifts": "Your best recent sets",
+      "liftsHint": "Weight and reps for any lift you know. The plan starts about 10% below. Leave blank for a light default.",
+      "liftNames": {
+        "squat": "Squat",
+        "bench": "Bench press",
+        "deadlift": "Deadlift",
+        "ohp": "Overhead press"
+      },
+      "weight": "weight",
+      "reps": "reps",
+      "avoid": "Anything to work around?",
+      "avoidHint": "The plan leaves out the movements that load these most.",
+      "avoids": {
+        "knees": "Knees",
+        "back": "Lower back",
+        "shoulders": "Shoulders"
+      },
+      "focus": "Give extra work to",
+      "foci": {
+        "none": "Nothing extra",
+        "chest": "Chest",
+        "back": "Back",
+        "shoulders": "Shoulders",
+        "arms": "Arms",
+        "legs": "Quads",
+        "glutes": "Glutes and hamstrings",
+        "core": "Core"
+      },
+      "build": "Build my plan",
+      "save": "Save changes",
+      "cancel": "Cancel",
+      "replaceNote": "Changing these rebuilds the plan. Your logged sets are kept."
+    },
+    "plan": {
+      "title": "Your {weeks}-week plan",
+      "summary": "{days} lifting days a week, {split}. About {minutes} minutes a session.",
+      "splits": {
+        "full": "full body",
+        "upperLower": "upper/lower",
+        "hybrid": "upper/lower plus push/pull/legs",
+        "ppl": "push/pull/legs, twice"
+      },
+      "next": "Next session",
+      "start": "Start",
+      "resume": "Resume session",
+      "today": "Today",
+      "weekLabel": "This week",
+      "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      "rest": "Rest",
+      "about": "about {n} min",
+      "cardio": {
+        "easy": "Easy cardio, {n} min",
+        "intervals": "Intervals, about {n} min: 5 to 6 hard efforts of 3 minutes, easy in between"
+      },
+      "cardioHint": "Easy means you can still talk in full sentences. Walking, cycling, rowing or swimming all count.",
+      "steps": "Steps: {lo} a day",
+      "stepsRange": "Steps: {lo} to {hi} a day",
+      "why": "Why it looks like this",
+      "edit": "Change setup",
+      "amber": "Your sleep or checklist has been off this week, so today holds loads and does one set fewer. It goes back to normal once your nights recover.",
+      "sets": "{sets} × {reps}",
+      "bodyweight": "bodyweight",
+      "each": "each",
+      "paired": "Back to back with the other marked exercise"
+    },
+    "log": {
+      "title": "Session",
+      "target": "{sets} × {reps}, {rir} in reserve, rest {rest}",
+      "last": "Last time: {sets}",
+      "none": "First time: start light and leave reps in reserve.",
+      "up": "Every set reached {max}: try {load}.",
+      "hold": "Stay at {load} until every set reaches {max}.",
+      "held": "Loads held today.",
+      "start": "Starting guess: {load}. Change it if the first set feels too heavy or too light.",
+      "harder": "You reached the top of the range. Swap to {next} when you are ready.",
+      "top": "You reached the top of the range. Slow the lowering to 3 seconds to make it harder.",
+      "swap": "Swap",
+      "swapTitle": "Same movement, fits your equipment",
+      "swapNone": "No other option fits your equipment.",
+      "set": "Set {n}",
+      "setShort": "{n}",
+      "load": "Load",
+      "reps": "Reps",
+      "rir": "RIR",
+      "rirHint": "Reps you could still have done",
+      "done": "Done",
+      "less": "One fewer",
+      "more": "One more",
+      "finish": "Finish and save",
+      "discard": "Discard session",
+      "discardConfirm": "Discard this session? Sets you logged in it are not saved.",
+      "saved": "Session saved. Train early is ticked for today.",
+      "savedEmpty": "Nothing was marked done, so nothing was saved.",
+      "progress": "{done} of {total} sets done"
+    },
+    "notes": {
+      "beginnerCap": "You asked for {asked} days. As a beginner you progress faster on 4 lifting days, so the plan uses 4. Walk or rest on the others.",
+      "split.full": "{days} lifting days gives a full-body split, so the whole body is trained in each session.",
+      "split.upperLower": "4 lifting days gives an upper/lower split, so each muscle is trained about twice a week.",
+      "split.hybrid": "5 lifting days gives upper/lower plus push/pull/legs, so each muscle is trained about twice a week.",
+      "split.ppl": "6 lifting days gives push/pull/legs twice, so each muscle is trained twice a week.",
+      "bodyweight": "Bodyweight: add a rep when you can. When every set reaches the top of the range, move to the harder variation the app suggests.",
+      "progression": "Rep ranges: add reps until every set reaches the top of the range with the reps in reserve you were given, then the app adds the smallest weight step.",
+      "goal.fatloss": "Weight and fat loss is done at the table. This plan keeps the muscle while you eat less, and pairs small exercises back to back to save time.",
+      "goal.hypertrophy": "Muscle goal: moderate reps, most sets taken within 1 to 2 reps of the limit, rests long enough to keep quality.",
+      "goal.strength": "Strength goal: lower reps, more sets and longer rests on the main lifts, less accessory work. Keep hard cardio at least 3 hours away from heavy lifting.",
+      "goal.endurance": "Endurance goal: most of the week is easy cardio, with 1 to 2 interval sessions and lifting to keep you strong and injury-resistant.",
+      "goal.health": "General health: full-body lifting plus at least 150 minutes of moderate cardio a week.",
+      "advanced": "Advanced lifters progress best on plans built from their own history. Treat this as a solid base block and adjust it.",
+      "older": "Age {age}: lighter starting weights and longer rests on heavy lifts. Warm up for longer.",
+      "young": "Under 18: learn the lifts with a coach or an experienced adult, and keep the weights light while you do.",
+      "weightsKnown": "Starting weights come from the lifts you entered, set about 10% below your best set.",
+      "weightsGuessed": "Starting weights are guesses from your experience level. Change any of them on day one.",
+      "weightsGuessedSex": "Starting weights are guesses from your experience level and sex. Change any of them on day one.",
+      "avoid": "Movements that load the joints you named are left out. This is general guidance, so check with a physio or doctor about your own case.",
+      "focus": "Extra set on your focus area, and its exercises are kept first when time is short."
+    }
   }
 }

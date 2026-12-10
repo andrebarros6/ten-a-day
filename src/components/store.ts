@@ -5,6 +5,7 @@ import { merge } from "@/lib/merge";
 import { setDone } from "@/lib/score";
 import { localStore, parseState, REF_KEY, resolveReferral, STATE_KEY, THEME_KEY, type Referral } from "@/lib/storage";
 import { isTime } from "@/lib/time";
+import { TRAIN_KEY } from "@/lib/train/log";
 import { DEFAULT_STATE, type State } from "@/lib/types";
 
 /* One client-side store for the whole app. State lives in localStorage; the server
@@ -94,7 +95,9 @@ export function clearAll() {
   localStore(localStorage).clear();
   try {
     localStorage.removeItem(THEME_KEY);
+    localStorage.removeItem(TRAIN_KEY);
   } catch {}
+  window.dispatchEvent(new Event("tenaday:cleared"));
   document.documentElement.removeAttribute("data-theme");
   emit({ state: DEFAULT_STATE, ref: { code: "", from: null } });
 }

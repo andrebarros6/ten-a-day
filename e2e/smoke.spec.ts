@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGES = ["/", "/protocol/food/", "/protocol/sigh/", "/supplements/", "/about/", "/privacy/", "/terms/"];
+const PAGES = ["/", "/train/", "/protocol/food/", "/protocol/sigh/", "/supplements/", "/about/", "/privacy/", "/terms/"];
 
 /** Open a page and wait until its scripts have attached, so input is not lost. Buttons that need the stored state start disabled. */
 async function open(page: Page, path: string) {
@@ -148,4 +148,25 @@ test.describe("without JavaScript", () => {
     await page.goto("/protocol/food/");
     await expect(page.locator("article")).toContainText("never gives its number");
   });
+});
+
+test("workouts: build a plan, log a session, and tick Train early", async ({ page }) => {
+  await page.goto("/train/");
+  await page.locator("input[name=goal][value=hypertrophy]").check({ force: true });
+  await page.locator("input[name=equipment][value=bodyweight]").check({ force: true });
+  await page.getByRole("button", { name: "Build my plan" }).click();
+  await expect(page.getByTestId("next-session")).toContainText("Full Body A");
+
+  await page.getByTestId("next-session").getByRole("button", { name: "Start" }).click();
+  const ticks = page.locator(".tickbtn");
+  await ticks.nth(0).click();
+  await ticks.nth(1).click();
+  await page.reload();
+  await expect(page.locator('.tickbtn[aria-pressed="true"]')).toHaveCount(2);
+
+  await page.getByRole("button", { name: "Finish and save" }).click();
+  await expect(page.getByTestId("next-session")).toContainText("Full Body B");
+
+  await page.goto("/");
+  await expect(page.locator("#chk-3")).toBeChecked();
 });
