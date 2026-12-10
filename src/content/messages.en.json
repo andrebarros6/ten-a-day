@@ -157,13 +157,19 @@
         "title": "What is stored",
         "body": [
           "Your wake time, your bed time and which protocols you ticked on which day, for up to 180 days. Your training setup (goal, equipment, schedule, age, sex and any best sets you enter) and the sets you log. Your theme choice. A random code for your share link, and the code of the link you arrived through if there was one.",
-          "All of it is kept in this browser's local storage. None of it is sent to a server, because this app has no server that accepts data."
+          "All of it is kept in this browser's local storage. None of it is sent to a server."
         ]
       },
       {
         "title": "What is not collected",
         "body": [
-          "No account, name or email address. No analytics, advertising or tracking scripts. No cookies. Fonts are served from the same site as the app, so no request goes to a font provider."
+          "No account, name or email address. No advertising or tracking scripts. No cookies. Fonts are served from the same site as the app, so no request goes to a font provider."
+        ]
+      },
+      {
+        "title": "Visitor counts",
+        "body": [
+          "To know how many people use the app, each page view is counted with Vercel Web Analytics. It sets no cookies and stores nothing on your device. It receives the page address without any share code, the referring site, your country, and your browser and device type. Your times, ticks and share code are never sent."
         ]
       },
       {
