@@ -23,6 +23,7 @@ export function Streak() {
 
 const TABS = [
   { href: "/", label: m.nav.today, n: 0 },
+  { href: "/train/", label: m.nav.train, n: 0 },
   ...protocols.map((p) => ({ href: "/protocol/" + p.slug + "/", label: p.tabLabel, n: p.number })),
   { href: "/supplements/", label: m.nav.supplements, n: 0 },
   { href: "/about/", label: m.nav.about, n: 0 },

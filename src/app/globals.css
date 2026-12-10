@@ -379,4 +379,176 @@
       transform: scale(0.7) !important;
     }
   }
+
+  /* train: choice tiles, the week list and set rows */
+  .q {
+    display: grid;
+    gap: 6px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .q > legend {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 0;
+    margin-bottom: 4px;
+  }
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .opts.narrow {
+    grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+  }
+  .opt {
+    position: relative;
+    display: block;
+  }
+  .opt input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .opt span {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 48px;
+    padding: 9px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .opt span small {
+    font-weight: 400;
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .opts.narrow .opt span {
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 17px;
+  }
+  .opt input:checked + span {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .opt input:checked + span small {
+    color: inherit;
+    opacity: 0.8;
+  }
+  .opt input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .field {
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 7px 9px;
+    min-height: 44px;
+    min-width: 0;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 16px;
+    display: grid;
+    gap: 10px;
+  }
+  .wk {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .wk > li {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 10px;
+    padding-block: 11px;
+    border-bottom: 1px solid var(--line);
+  }
+  .wk > li.today > .mono {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .wk summary {
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .ex {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    display: grid;
+    gap: 8px;
+  }
+  .ex.paired {
+    box-shadow: inset 3px 0 0 var(--accent-soft);
+    padding-left: 10px;
+  }
+  .ex h3 {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .setrow {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) 102px minmax(0, 0.75fr) 44px;
+    gap: 5px;
+    align-items: center;
+  }
+  .setrow.is-done .field {
+    border-color: var(--done);
+  }
+  .stepper {
+    display: inline-grid;
+    grid-template-columns: 36px 30px 36px;
+    align-items: center;
+    text-align: center;
+  }
+  .stepper button {
+    height: 44px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 5px;
+    font-size: 20px;
+    line-height: 1;
+  }
+  .stepper b {
+    font-family: var(--font-mono);
+    font-size: 19px;
+  }
+  .tickbtn {
+    width: 44px;
+    height: 44px;
+    border-radius: 5px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 20px;
+  }
+  .tickbtn[aria-pressed="true"] {
+    background: var(--done);
+    border-color: var(--done);
+    color: #fff;
+  }
 }
