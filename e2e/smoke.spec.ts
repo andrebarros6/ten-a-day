@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGES = ["/", "/train/", "/protocol/food/", "/protocol/sigh/", "/supplements/", "/about/", "/privacy/", "/terms/"];
+const PAGES = ["/", "/train/", "/eat/", "/protocol/food/", "/protocol/sigh/", "/supplements/", "/about/", "/privacy/", "/terms/"];
 
 /** Open a page and wait until its scripts have attached, so input is not lost. Buttons that need the stored state start disabled. */
 async function open(page: Page, path: string) {
@@ -113,6 +113,7 @@ test("an inbound referral code is stored and delete removes everything", async (
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("tenaday.ref")!).from)).toBe("friend7");
 
   await open(page, "/privacy/");
+  await page.evaluate(() => localStorage.setItem("tenaday.body.v1", "{}"));
   page.on("dialog", (d) => d.accept());
   await expect(async () => {
     await page.getByRole("button", { name: "Delete my data on this device" }).click();

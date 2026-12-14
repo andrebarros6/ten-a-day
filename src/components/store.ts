@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { BODY_KEY } from "@/lib/body/profile";
 import { merge } from "@/lib/merge";
 import { setDone } from "@/lib/score";
 import { localStore, parseState, REF_KEY, resolveReferral, STATE_KEY, THEME_KEY, type Referral } from "@/lib/storage";
@@ -96,6 +97,7 @@ export function clearAll() {
   try {
     localStorage.removeItem(THEME_KEY);
     localStorage.removeItem(TRAIN_KEY);
+    localStorage.removeItem(BODY_KEY);
   } catch {}
   window.dispatchEvent(new Event("tenaday:cleared"));
   document.documentElement.removeAttribute("data-theme");
