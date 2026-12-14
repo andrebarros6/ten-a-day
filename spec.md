@@ -17,6 +17,11 @@ These were agreed with the owner after the brief was written. Where they differ 
 - **Superman palette and "10" mark.** Colours follow the owner's Superman theme (navy, red, yellow, blue); only the colours, never the trademarked shield. The "10" mark is the app icon and sits in the header above the streak. The token table below reflects this.
 - **Host: Vercel**, serving the static export.
 
+## Decisions 2026-12-14
+
+- **Navigation: four sections, Today, Train, Eat and Learn.** The sideways tab strip had grown to 14 tabs (15 with Eat). It becomes a bar of four: fixed at the bottom on phones, and as tabs under the header on wider screens. Learn lists the ten protocols (with today's done markers), Supplements and About. Protocol pages keep their URLs (`/protocol/[slug]/`) and get a link back to Learn plus previous and next links. Privacy, Terms and Source stay in the footer. There is room for one more section (Progress) and no more.
+- **One design scale.** Type sizes, corners and widths come from the `@theme static` block in `src/app/globals.css`, next to the colours. Screens use the named sizes, not one-off values.
+
 ## Product
 
 - **User:** someone who heard the episode and wants to actually do the ten things, daily, without re-listening to two hours of audio.
@@ -41,7 +46,7 @@ These are not style preferences. Breaking them creates legal or trust problems.
 
 Keep the prototype's look. The essentials:
 
-- **One narrow column** (max about 780px), a sticky tab strip that scrolls sideways on phones, no card grid.
+- **One narrow column** (max about 780px), a four-section navigation bar (bottom on phones, top on wider screens; see Decisions 2026-12-14), no card grid.
 - **The light rail:** the Today list hangs on a thin vertical bar whose colour runs from dawn orange through midday blue and dusk rose to night indigo. It encodes time of day; keep it as one continuous element, not a per-row accent.
 - **Evidence pips:** three small squares, filled to show Strong (3), Moderate (2) or Early (1), always with the word beside them.
 - Section labels are small uppercase monospace; times and doses are monospace with tabular figures.
