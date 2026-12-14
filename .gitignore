@@ -44,3 +44,7 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+# marketing files kept locally, never published
+/linkedin/
+/uberman.jpg
