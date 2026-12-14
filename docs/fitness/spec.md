@@ -9,7 +9,7 @@ V1 is one shared engine with five goal presets, added to Uberman as new tabs, so
 
 **Fat loss is done at the table. Muscle is done at the gym.**
 
-Caveat: lifting and enough protein during a deficit decide whether the weight lost is fat or muscle.
+Caveat: lifting and enough protein during a deficit decide whether the weight you lose is fat or muscle.
 
 This draft builds on the approved [research](research.md). Every guess is marked **(guess)** and the open questions are at the end. A clickable mockup of the main screens accompanies the Claude Doc.
 
@@ -25,7 +25,7 @@ Build it inside Uberman as new tabs, one app rather than a second app that syncs
 | Progress | Body fat path to target, weight trend, waist, strength trend, check-ins | New |
 | Protocols | Uberman's 10 protocol pages, unchanged | Existing |
 
-The two apps feed each other as the research proposes: the scheduled workout fills protocol 3 (Train early) and hitting protein fills protocol 9 (Food and walking). Poor sleep scores lower the next session's volume and soften the deficit.
+The two apps feed each other as the research proposes: the scheduled workout fills protocol 3 (Train early) and reaching the protein target plus one walk after a meal fills protocol 9 (Food and walking). Poor sleep scores lower the next session's volume and soften the deficit.
 
 ## User flows
 
@@ -33,7 +33,7 @@ Onboarding takes about 3 minutes and ends on a plan the user confirms; after tha
 
 _Diagram in the Claude Doc: core loop · onboarding, daily, weekly, 2-week recalibration._
 
-Uberman's sleep data sets each day's readiness, and logging a workout or hitting protein ticks Uberman's protocols 3 (Train early) and 9 (Food and walking). A goal or equipment change in settings rebuilds the plan from the next week.
+Uberman's sleep data sets each day's readiness, and logging a workout, or reaching protein plus one walk, ticks Uberman's protocols 3 (Train early) and 9 (Food and walking). A goal or equipment change in settings rebuilds the plan from the next week.
 
 ## Screens
 

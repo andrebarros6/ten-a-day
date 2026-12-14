@@ -6,7 +6,7 @@
 
 **Fat loss is done at the table. Muscle is done at the gym.**
 
-Caveat: lifting and enough protein during a deficit decide whether the weight lost is fat or muscle.
+Caveat: lifting and enough protein during a deficit decide whether the weight you lose is fat or muscle.
 
 This line opens onboarding and the About page. Keep it word for word.
 
@@ -14,7 +14,7 @@ This line opens onboarding and the About page. Keep it word for word.
 
 - **User:** someone already using Uberman, or new to it, who wants a training plan and a food target that match one goal, without designing a program themselves.
 - **Core loop:** pick a goal and a body fat target once; each day see today's workout and food target next to the ten protocols; log sets and meals; every 2 weeks the app corrects calories and training from real weight and performance.
-- **Relationship to Uberman:** one daily view. Uberman's sleep data sets training readiness; logging a workout ticks "Train early" and hitting protein ticks "Eat for steady energy, walk after meals".
+- **Relationship to Uberman:** one daily view. Uberman's sleep data sets training readiness; logging a workout ticks "Train early" and reaching the protein target plus one walk after a meal ticks "Eat for steady energy, walk after meals" (decided 14 December 2026; the same rule as the habits-only Eat view).
 - **Honesty rule (carried over from Uberman):** every rule that rests on weak evidence or a practical guess says so in the app. Body fat readings are shown as estimates and trends, never as exact numbers.
 
 ## Scope
@@ -116,6 +116,7 @@ This line opens onboarding and the About page. Keep it word for word.
 - Any health-check yes, or "prefer not to say", turns off the deficit and shows the professional note.
 - A yes to the eating disorder question shows no calorie or macro numbers anywhere.
 - Logging a workout ticks "Train early" in Uberman for that day.
+- Reaching the protein target alone does not tick the food protocol; adding one walk after a meal does.
 - All fitness data stays on the device: no network requests carry it, and deleting data on the Privacy page removes `tenaday.train.v1`, `tenaday.food.v1` and `tenaday.body.v1`.
 - No horizontal scroll at 360 px; all text readable in both themes.
 - Unit tests cover the calorie, macro, body fat timeline, progression and recalibration functions.
