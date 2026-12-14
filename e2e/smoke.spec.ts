@@ -149,6 +149,17 @@ test.describe("without JavaScript", () => {
     await page.goto("/protocol/food/");
     await expect(page.locator("article")).toContainText("never gives its number");
   });
+
+  test("privacy and terms cover the body plan", async ({ page }) => {
+    await page.goto("/privacy/");
+    const main = page.locator("main");
+    await expect(main.getByRole("heading", { name: "Health answers" })).toBeVisible();
+    await expect(main).toContainText("the meals you log");
+    await expect(main).toContainText("your body plan and health answers, your meal log");
+    await page.goto("/terms/");
+    await expect(main.getByRole("heading", { name: "Body plan estimates" })).toBeVisible();
+    await expect(main).toContainText("not dietetic advice");
+  });
 });
 
 test("workouts: build a plan, log a session, and tick Train early", async ({ page }) => {

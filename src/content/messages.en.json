@@ -157,7 +157,14 @@
         "title": "What is stored",
         "body": [
           "Your wake time, your bed time and which protocols you ticked on which day, for up to 180 days. Your training setup (goal, equipment, schedule, age, sex and any best sets you enter) and the sets you log. Your theme choice. A random code for your share link, and the code of the link you arrived through if there was one.",
+          "If you set up the body plan: your sex, age, height, weight, body fat reading or waist size, usual daily steps, body fat target and pace, your answers to the health check, and the meals you log (name, calories and grams) and your after-meal walks, for up to 120 days.",
           "All of it is kept in this browser's local storage. None of it is sent to a server."
+        ]
+      },
+      {
+        "title": "Health answers",
+        "body": [
+          "The health check asks about pregnancy, eating disorders and conditions or medication that affect weight, heart or blood sugar. These answers are health data. They are used only on your device, to decide whether the plan suggests a calorie deficit and whether Eat shows numbers. They are never sent anywhere, and you can change them or delete them at any time."
         ]
       },
       {
@@ -169,7 +176,7 @@
       {
         "title": "Visitor counts",
         "body": [
-          "To know how many people use the app, each page view is counted with Vercel Web Analytics. It sets no cookies and stores nothing on your device. It receives the page address without any share code, the referring site, your country, and your browser and device type. Your times, ticks and share code are never sent."
+          "To know how many people use the app, each page view is counted with Vercel Web Analytics. It sets no cookies and stores nothing on your device. It receives the page address without any share code, the referring site, your country, and your browser and device type. Your times, ticks, training, body plan, health answers, meals and share code are never sent."
         ]
       },
       {
@@ -186,7 +193,7 @@
       }
     ],
     "deleteTitle": "Delete your data",
-    "deleteBody": "This removes your times, every tick, your training plan, your logged sets and your share code from this browser. It cannot be undone. Data in other browsers or devices is not affected, because they do not share anything.",
+    "deleteBody": "This removes your times, every tick, your training plan, your logged sets, your body plan and health answers, your meal log and your share code from this browser. It cannot be undone. Data in other browsers or devices is not affected, because they do not share anything.",
     "deleteButton": "Delete my data on this device",
     "deleteConfirm": "Delete all Uberman data stored in this browser?",
     "deleted": "Deleted. Nothing from this app is stored in this browser now."
@@ -205,6 +212,13 @@
         "title": "Not medical advice",
         "body": [
           "The content is general information for healthy adults. It does not replace advice from a clinician who knows you. Check with one before changing exercise, diet, light exposure or supplements if you are pregnant, take medication or have a health condition. The supplements page records what was said in the episode and what the research shows. It is not a recommendation to take anything."
+        ]
+      },
+      {
+        "title": "Body plan estimates",
+        "body": [
+          "Calories, protein, fat, carbs, body fat targets and finish dates are estimates from population formulas and the middle of research ranges. For one person they can be off by 10 to 20%, and a waist-based body fat figure by about 5 points. They are not dietetic advice.",
+          "The plan does not suggest a calorie deficit to anyone under 18, pregnant or breastfeeding, with a history of an eating disorder, or with a condition or medication that affects weight, heart or blood sugar, or to anyone who prefers not to answer. If any of these apply to you, follow a doctor or dietitian who knows you."
         ]
       },
       {
