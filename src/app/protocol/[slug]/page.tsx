@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BreathingPacer, MarkDoneButton, ProtocolWhen } from "@/components/protocol-live";
 import { EvidencePips, EyeSequence, PageHead, StudyList } from "@/components/protocol-parts";
@@ -20,9 +21,16 @@ export default async function ProtocolPage({ params }: PageProps<"/protocol/[slu
   const p = bySlug((await params).slug);
   if (!p) notFound();
   const nn = (p.number < 10 ? "0" : "") + p.number;
+  const i = protocols.indexOf(p);
+  const prev = protocols[i - 1];
+  const next = protocols[i + 1];
 
   return (
     <article className="panel">
+      <Link href="/protocols/" className="-mb-2 justify-self-start text-sm">
+        <span aria-hidden="true">← </span>
+        {m.hub.back}
+      </Link>
       <div className="grid gap-2.5">
         <PageHead num={t(m.protocol.num, { nn })} title={p.name} lede={p.summary} />
         <div className="flex flex-wrap items-center gap-x-4.5 gap-y-2 text-sm">
@@ -73,6 +81,23 @@ export default async function ProtocolPage({ params }: PageProps<"/protocol/[slu
           {m.protocol.episodeAt} <span className="mono">{p.episodeTimestamps}</span>
         </span>
       </div>
+
+      <nav aria-label={m.hub.num} className="grid grid-cols-2 gap-3 text-sm">
+        {prev ? (
+          <Link href={"/protocol/" + prev.slug + "/"} rel="prev" className="grid gap-0.5 no-underline">
+            <span className="label">← {m.hub.prev}</span>
+            <span className="font-semibold">{prev.tabLabel}</span>
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <Link href={"/protocol/" + next.slug + "/"} rel="next" className="grid gap-0.5 text-right no-underline">
+            <span className="label">{m.hub.next} →</span>
+            <span className="font-semibold">{next.tabLabel}</span>
+          </Link>
+        )}
+      </nav>
     </article>
   );
 }

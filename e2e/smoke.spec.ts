@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGES = ["/", "/train/", "/eat/", "/protocol/food/", "/protocol/sigh/", "/supplements/", "/about/", "/privacy/", "/terms/"];
+const PAGES = ["/", "/train/", "/eat/", "/protocols/", "/protocol/food/", "/protocol/sigh/", "/supplements/", "/about/", "/privacy/", "/terms/"];
 
 /** Open a page and wait until its scripts have attached, so input is not lost. Buttons that need the stored state start disabled. */
 async function open(page: Page, path: string) {
@@ -33,7 +33,6 @@ test("ticks persist across a reload and drive score, tabs and share text", async
   for (const n of [1, 2, 5]) await expect(page.locator("#chk-" + n)).toBeChecked();
   await expect(page.locator("#chk-3")).not.toBeChecked();
   await expect(page.getByTestId("score")).toHaveText("3");
-  await expect(page.locator("a.tab.is-done")).toHaveCount(3);
 
   const lines = (await page.getByTestId("share-text").innerText()).split("\n");
   expect(lines[0]).toMatch(/^Uberman · (Sun|Mon|Tue|Wed|Thu|Fri|Sat), \d{1,2} [A-Z][a-z]{2}$/);
@@ -181,4 +180,42 @@ test("workouts: build a plan, log a session, and tick Train early", async ({ pag
 
   await page.goto("/");
   await expect(page.locator("#chk-3")).toBeChecked();
+});
+
+test("protocols list shows today's done markers", async ({ page }) => {
+  await open(page, "/");
+  for (const n of [1, 2, 5]) await page.locator("#chk-" + n).check();
+  await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Protocols" }).click();
+  await expect(page).toHaveURL(/\/protocols\/$/);
+  await expect(page.locator("main ol li")).toHaveCount(10);
+  await expect(page.locator("main").getByText("Done today")).toHaveCount(3);
+});
+
+test("phones: the sections float at the bottom and never cover the page end", async ({ page }) => {
+  await page.goto("/protocol/food/");
+  const nav = page.getByRole("navigation", { name: "Sections" });
+  await expect(nav.getByRole("link")).toHaveText(["Today", "Train", "Protocols"]);
+  await expect(nav.getByRole("link", { name: "Protocols" })).toHaveAttribute("aria-current", "page");
+  const box = (await nav.boundingBox())!;
+  expect(box.y + box.height).toBeGreaterThan(740 - 40);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const theme = (await page.locator("footer [role=group]").boundingBox())!;
+  expect(theme.y + theme.height).toBeLessThan(box.y);
+
+  // Back to the list, and on to the next protocol.
+  await page.getByRole("link", { name: "All protocols" }).click();
+  await expect(page).toHaveURL(/\/protocols\/$/);
+  await page.goto("/protocol/food/");
+  await page.getByRole("link", { name: /Next.*Quiet/ }).click();
+  await expect(page.locator("h1")).toHaveText("Goal-free time");
+  await expect(page.getByRole("link", { name: /^Next/ })).toHaveCount(0);
+});
+
+test("wider screens: the sections are tabs under the header", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto("/train/");
+  const nav = page.getByRole("navigation", { name: "Sections" });
+  const box = (await nav.boundingBox())!;
+  expect(box.y).toBeLessThan(400);
+  await expect(nav.getByRole("link", { name: "Train" })).toHaveAttribute("aria-current", "page");
 });

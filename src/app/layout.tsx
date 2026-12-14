@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import Link from "next/link";
-import { Streak, Tabs } from "@/components/chrome";
+import { Sections, Streak } from "@/components/chrome";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { VisitorCount } from "@/components/visitor-count";
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <div className="mx-auto max-w-page px-4.5 pt-5 pb-14">
+        <div className="page mx-auto max-w-page px-4.5 pt-5">
           <header className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <Link
@@ -67,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </header>
 
-          <Tabs />
+          <Sections />
 
           <main>{children}</main>
 

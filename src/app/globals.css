@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Layout: one narrow app column under a sticky tab strip. Today is a time-ordered
+/* Layout: one narrow app column with four sections (a bottom pill on phones, tabs above 640px). Today is a time-ordered
    list hung on a rail that carries the day's light from dawn to night. */
 :root {
   /* Superman palette: navy ink, red accent, yellow highlight, blue for done.
@@ -180,37 +180,102 @@
     min-width: 0;
   }
 
-  /* tab strip */
-  .tabs-scroll {
-    scrollbar-width: none;
+  /* The four sections. Phones: a solid floating pill above the bottom edge (navy, 1px outline,
+     no shadow or blur). Wider screens: tabs under the header. The pill keeps its navy in both
+     themes, so its colours are fixed rather than theme tokens. */
+  .page {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
-  .tabs-scroll::-webkit-scrollbar {
-    display: none;
+  /* Whatever is scrolled to or focused stops above the pill, not behind it. */
+  html {
+    scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
-  .tab {
-    flex: none;
-    border-bottom: 3px solid transparent;
-    padding: 9px 11px 8px;
-    font-size: var(--text-sm);
+  .sections {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 8;
+    max-width: 480px;
+    margin: 0 auto;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 6px;
+    background: #0d1b3d;
+    border: 1px solid #24345a;
+    border-radius: 28px;
+  }
+  .sections a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border-radius: 22px;
+    color: #c9d3ea;
+    font-size: var(--text-body-sm);
     font-weight: 500;
-    color: var(--muted);
-    white-space: nowrap;
     text-decoration: none;
+    white-space: nowrap;
   }
-  .tab:hover,
-  .tab[aria-current="page"] {
-    color: var(--ink);
+  .sections a:hover {
+    color: #ffffff;
   }
-  .tab[aria-current="page"] {
-    border-bottom-color: var(--accent);
+  .sections a[aria-current="page"] {
+    background: #f2f5fb;
+    color: #0d1b3d;
+    font-weight: 600;
   }
-  .tab .n {
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    margin-right: 5px;
+  .sections a:focus-visible {
+    outline: 2px solid #ffd200;
+    outline-offset: 2px;
   }
-  .tab.is-done .n {
-    color: var(--done);
+  @media (min-width: 640px) {
+    .page {
+      padding-bottom: 56px;
+    }
+    html {
+      scroll-padding-bottom: 0;
+      scroll-padding-top: 56px;
+    }
+    .sections {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      left: auto;
+      right: auto;
+      bottom: auto;
+      z-index: 5;
+      max-width: none;
+      margin-top: 18px;
+      display: flex;
+      gap: 2px;
+      padding: 6px 0 0;
+      background: var(--bg);
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+    }
+    .sections a {
+      min-height: 0;
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+      padding: 9px 14px 8px;
+      color: var(--muted);
+      font-size: var(--text-sm);
+    }
+    .sections a:hover,
+    .sections a[aria-current="page"] {
+      color: var(--ink);
+      background: none;
+    }
+    .sections a[aria-current="page"] {
+      border-bottom-color: var(--accent);
+      font-weight: 500;
+    }
+    .sections a:focus-visible {
+      outline-color: var(--accent);
+    }
   }
 
   /* today: the list on the light rail. One continuous element, not a per-row accent. */
@@ -600,10 +665,10 @@
     padding: 8px 12px;
     font-size: var(--text-note);
   }
-  /* A short confirmation at the bottom of the screen. */
+  /* A short confirmation at the bottom of the screen, above the phone's section pill. */
   .toast {
     position: fixed;
-    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     z-index: 9;
     max-width: 90vw;
@@ -613,6 +678,11 @@
     color: var(--bg);
     padding: 9px 16px;
     font-size: var(--text-sm);
+  }
+  @media (min-width: 640px) {
+    .toast {
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    }
   }
   /* A large number with its label: streak, score. */
   .stat {

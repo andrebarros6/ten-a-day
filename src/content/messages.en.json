@@ -2,9 +2,23 @@
   "nav": {
     "label": "Sections",
     "today": "Today",
-    "train": "Workouts",
+    "train": "Train",
+    "eat": "Eat",
+    "protocols": "Protocols",
     "supplements": "Supplements",
     "about": "About"
+  },
+  "hub": {
+    "num": "Protocols",
+    "title": "The ten protocols",
+    "lede": "Each with what to do, the minimum for a bad day, and what the research says.",
+    "doneToday": "Done today",
+    "more": "More",
+    "supplements": "What was said about supplements, and what the research shows",
+    "about": "Where this comes from, and how the evidence was checked",
+    "back": "All protocols",
+    "prev": "Previous",
+    "next": "Next"
   },
   "masthead": {
     "tagline": "Ten a Day: ten protocols a day to become über.",

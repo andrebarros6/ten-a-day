@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { KEEP, protocols } from "@/lib/content";
+import { KEEP } from "@/lib/content";
 import { dayKey } from "@/lib/day";
 import { m } from "@/lib/labels";
 import { isDone, maskOf, streak } from "@/lib/score";
+import { EAT_LIVE } from "@/lib/site";
 import { useTenADay } from "./store";
 
 export function Streak() {
@@ -21,46 +21,43 @@ export function Streak() {
   );
 }
 
-const TABS = [
-  { href: "/", label: m.nav.today, n: 0 },
-  { href: "/train/", label: m.nav.train, n: 0 },
-  ...protocols.map((p) => ({ href: "/protocol/" + p.slug + "/", label: p.tabLabel, n: p.number })),
-  { href: "/supplements/", label: m.nav.supplements, n: 0 },
-  { href: "/about/", label: m.nav.about, n: 0 },
+/* Four sections (spec.md, Decisions 2026-12-14): a floating pill at the bottom on phones,
+   tabs under the header on wider screens. One element; globals.css (.sections) does both. */
+const SECTIONS = [
+  { href: "/", label: m.nav.today, match: (p: string) => p === "/" },
+  { href: "/train/", label: m.nav.train, match: (p: string) => p === "/train/" },
+  ...(EAT_LIVE ? [{ href: "/eat/", label: m.nav.eat, match: (p: string) => p === "/eat/" }] : []),
+  {
+    href: "/protocols/",
+    label: m.nav.protocols,
+    match: (p: string) => p === "/protocols/" || p.startsWith("/protocol/") || p === "/supplements/" || p === "/about/",
+  },
 ];
 
 const norm = (p: string) => (p.endsWith("/") ? p : p + "/");
 
-export function Tabs() {
+export function Sections() {
   const path = norm(usePathname());
-  const { state, now } = useTenADay();
-  const mask = now ? maskOf(state, dayKey(now)) : 0;
-  const strip = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = strip.current?.querySelector<HTMLElement>('[aria-current="page"]');
-    const box = strip.current;
-    if (el && box) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2 });
-  }, [path]);
-
   return (
-    <nav
-      aria-label={m.nav.label}
-      className="sticky top-[env(safe-area-inset-top,0px)] z-[5] mt-4.5 border-b border-line bg-bg"
-    >
-      <div ref={strip} className="tabs-scroll relative flex gap-0.5 overflow-x-auto pt-1.5">
-        {TABS.map((t) => (
-          <Link
-            key={t.href}
-            href={t.href}
-            aria-current={path === t.href ? "page" : undefined}
-            className={"tab" + (t.n && isDone(mask, t.n) ? " is-done" : "")}
-          >
-            {t.n ? <span className="n">{t.n}</span> : null}
-            {t.label}
-          </Link>
-        ))}
-      </div>
+    <nav aria-label={m.nav.label} className="sections">
+      {SECTIONS.map((s) => (
+        <Link key={s.href} href={s.href} aria-current={s.match(path) ? "page" : undefined}>
+          {s.label}
+        </Link>
+      ))}
     </nav>
+  );
+}
+
+/** Today's done marker for one protocol, for the Protocols list. */
+export function DoneMark({ n }: { n: number }) {
+  const { state, now } = useTenADay();
+  const done = now ? isDone(maskOf(state, dayKey(now)), n) : false;
+  if (!done) return null;
+  return (
+    <span className="text-done" title={m.hub.doneToday}>
+      <span aria-hidden="true">✓</span>
+      <span className="sr-only">{m.hub.doneToday}</span>
+    </span>
   );
 }
