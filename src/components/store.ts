@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { FOOD_KEY } from "@/lib/body/food";
 import { BODY_KEY } from "@/lib/body/profile";
 import { merge } from "@/lib/merge";
 import { setDone } from "@/lib/score";
@@ -98,6 +99,7 @@ export function clearAll() {
     localStorage.removeItem(THEME_KEY);
     localStorage.removeItem(TRAIN_KEY);
     localStorage.removeItem(BODY_KEY);
+    localStorage.removeItem(FOOD_KEY);
   } catch {}
   window.dispatchEvent(new Event("tenaday:cleared"));
   document.documentElement.removeAttribute("data-theme");

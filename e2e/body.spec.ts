@@ -77,7 +77,7 @@ for (const ed of ["Yes", "Prefer not to say"] as const) {
     await expect(main).not.toContainText(/kcal|\d,\d{3}|\d+ g\b|protein first/i);
     await page.getByRole("button", { name: "Start the plan" }).click();
     await page.reload();
-    await expect(main).toContainText("habits instead of numbers");
+    await expect(main).toContainText("Eat shows habits here, not numbers");
     await expect(main).not.toContainText(/kcal|\d,\d{3}|\d+ g\b/i);
   });
 }
@@ -103,4 +103,76 @@ test("bad numbers are marked and block the next step", async ({ page }) => {
   await expect(page.locator("main [role=alert]")).toBeVisible();
   await expect(page.getByLabel("Weight kg")).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByRole("heading", { name: "About you" })).toBeVisible();
+});
+
+async function setUpExample(page: Page) {
+  await trainFor(page, "fatloss");
+  await aboutYou(page);
+  await answer(page, "No");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "See my plan" }).click();
+  await page.getByRole("button", { name: "Start the plan" }).click();
+  await expect(page.getByTestId("kcal-left")).toHaveText("2,090");
+}
+
+async function add(page: Page, meal: string, kcal: string, p = "", name = "") {
+  await page.getByRole("button", { name: `Add to ${meal}` }).first().click();
+  const sheet = page.getByRole("dialog", { name: "Add a meal" });
+  await expect(sheet).toBeVisible();
+  if (name) await sheet.getByLabel("What was it?").fill(name);
+  await sheet.getByLabel("Calories").fill(kcal);
+  if (p) await sheet.getByLabel("Protein g").fill(p);
+  return sheet;
+}
+
+test("eat: log meals, then protein plus a walk ticks Food and walking", async ({ page }) => {
+  await setUpExample(page);
+
+  const sheet = await add(page, "dinner", "640", "58", "Chicken, rice and salad");
+  await sheet.getByLabel("Fat g").fill("18");
+  await sheet.getByLabel("Carbs g").fill("60");
+  await expect(sheet).toContainText("add up to 634 kcal, close to");
+  await sheet.getByRole("button", { name: "Add to dinner" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByTestId("kcal-left")).toHaveText("1,450");
+  await expect(page.locator("main")).toContainText("58 / 202 g");
+
+  // Calories are required; the sheet says so and stays open.
+  const bad = await add(page, "snacks", "");
+  await bad.getByRole("button", { name: "Add to snacks" }).click();
+  await expect(bad.getByRole("alert")).toBeVisible();
+  await bad.getByLabel("Calories").fill("700");
+  await bad.getByLabel("Protein g").fill("150");
+  await bad.getByRole("button", { name: "Add to snacks" }).click();
+  await expect(page.locator("main")).toContainText("Protein reached. Walk after one meal");
+
+  await page.goto("/");
+  await expect(page.locator("#chk-9")).not.toBeChecked();
+  await page.goto("/eat/");
+  await page.getByRole("checkbox", { name: "A 5 to 10 minute walk after a meal" }).check();
+  await page.goto("/");
+  await expect(page.locator("#chk-9")).toBeChecked();
+
+  // Taking the snack away undoes the tick.
+  await page.goto("/eat/");
+  await page.getByRole("button", { name: "Remove 700 kcal" }).click();
+  await expect(page.getByTestId("kcal-left")).toHaveText("1,450");
+  await page.reload();
+  await expect(page.getByTestId("kcal-left")).toHaveText("1,450");
+  await page.goto("/");
+  await expect(page.locator("#chk-9")).not.toBeChecked();
+});
+
+test("eat, habits version: protein at three meals plus a walk ticks Food and walking", async ({ page }) => {
+  await trainFor(page, "fatloss");
+  await aboutYou(page);
+  await answer(page, "Yes");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Start the plan" }).click();
+  for (const meal of ["breakfast", "lunch", "dinner"]) await page.getByRole("checkbox", { name: `Protein at ${meal}` }).check();
+  await page.getByRole("checkbox", { name: "Plants at lunch" }).check();
+  await page.getByRole("checkbox", { name: "A 5 to 10 minute walk after a meal" }).check();
+  await expect(page.locator("main")).not.toContainText(/kcal|\d,\d{3}|\d+ g\b/i);
+  await page.goto("/");
+  await expect(page.locator("#chk-9")).toBeChecked();
 });

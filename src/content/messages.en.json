@@ -501,7 +501,53 @@
       "habitsNote": "For any change to how you eat, a doctor or dietitian who knows you is the right guide.",
       "button": "Start the plan",
       "edit": "Change my answers",
-      "saved": "Plan saved. The Eat log arrives with launch."
+      "saved": "Plan saved."
+    },
+    "eat": {
+      "dateWeek": "{date} · week {week}",
+      "left": "kcal left",
+      "over": "kcal over",
+      "of": "of {target} kcal",
+      "protein": "Protein",
+      "fat": "Fat",
+      "carbs": "Carbs",
+      "ofG": "{n} / {target} g",
+      "toGo": "{g} g of protein to go. Reach {target} g and walk after one meal, and {protocol} ticks itself on Today.",
+      "reached": "Protein reached. Walk after one meal, and {protocol} ticks itself on Today.",
+      "allDone": "Protein reached and a walk done: {protocol} is ticked on Today.",
+      "protocol": "Food and walking",
+      "meals": "Meals",
+      "mealNames": { "breakfast": "Breakfast", "lunch": "Lunch", "dinner": "Dinner", "snacks": "Snacks" },
+      "macroLine": "P {p} · F {f} · C {c} g",
+      "add": "+ Add",
+      "addTo": "Add to {meal}",
+      "remove": "Remove {name}",
+      "unnamed": "{kcal} kcal",
+      "walk": "A 5 to 10 minute walk after a meal",
+      "disclaimer": "Targets are practical defaults from the research ranges, not exact figures. Not medical or dietetic advice.",
+      "plan": "Your plan and answers",
+      "sheet": {
+        "title": "Add a meal",
+        "cancel": "Cancel",
+        "meal": "Meal",
+        "name": "What was it? (optional)",
+        "kcal": "Calories",
+        "p": "Protein g",
+        "f": "Fat g",
+        "c": "Carbs g",
+        "hint": "Only calories are needed. Protein is the one worth getting right.",
+        "close": "These macros add up to {kcal} kcal, close to what you entered.",
+        "far": "These macros add up to {kcal} kcal, far from what you entered. Check the numbers.",
+        "invalid": "Enter calories between 1 and 5,000, and grams up to 500."
+      },
+      "habits": {
+        "note": "Eat shows habits here, not numbers. For any change to how you eat, a doctor or dietitian who knows you is the right guide. You can change your health answers below.",
+        "title": "Protein and plants",
+        "protein": "Protein",
+        "plants": "Plants",
+        "at": "{what} at {meal}",
+        "tick": "Protein at your three meals, plus one walk, ticks {protocol} on Today. Plants are worth ticking too."
+      }
     }
   }
 }

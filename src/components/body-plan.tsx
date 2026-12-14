@@ -23,6 +23,7 @@ import {
 } from "@/lib/body/profile";
 import type { Setup, Units } from "@/lib/train/engine";
 import { saveProfile, useBody } from "./body-store";
+import { EatToday } from "./eat";
 import { useTraining } from "./train-store";
 import { Button } from "./ui/button";
 
@@ -49,6 +50,11 @@ export function BodyView() {
   const body = useBody();
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!saved) return;
+    const id = window.setTimeout(() => setSaved(false), 2500);
+    return () => window.clearTimeout(id);
+  }, [saved]);
   if (!tr.ready || !body.ready) return null;
 
   if (!tr.setup)
@@ -78,20 +84,24 @@ export function BodyView() {
 
   const plan = targets(toPlanInput(body.profile, tr.setup));
   return (
-    <div className="grid gap-5">
-      <h1 className="text-title font-bold">{B.plan.title}</h1>
-      <PlanBody profile={body.profile} setup={tr.setup} plan={plan} />
-      <div>
-        <Button type="button" variant="ghost" onClick={() => setEditing(true)}>
-          {B.plan.edit}
-        </Button>
-      </div>
+    <EatToday plan={plan} started={body.profile.started}>
+      <details className="border-y border-line py-3">
+        <summary className="cursor-pointer font-display text-xl font-bold">{m.body.eat.plan}</summary>
+        <div className="mt-4 grid gap-4">
+          <PlanBody profile={body.profile} setup={tr.setup} plan={plan} />
+          <div>
+            <Button type="button" variant="ghost" onClick={() => setEditing(true)}>
+              {B.plan.edit}
+            </Button>
+          </div>
+        </div>
+      </details>
       {saved && (
         <p className="toast" role="status">
           {B.plan.saved}
         </p>
       )}
-    </div>
+    </EatToday>
   );
 }
 
