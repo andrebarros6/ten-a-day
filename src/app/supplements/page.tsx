@@ -5,7 +5,7 @@ import { m } from "@/lib/labels";
 
 const s = m.supplements;
 
-export const metadata: Metadata = { title: s.title, description: s.lede };
+export const metadata: Metadata = { title: s.title, description: s.lede, alternates: { canonical: "/supplements/" } };
 
 const dt = "mono text-xs tracking-label text-muted uppercase";
 

@@ -7,7 +7,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { VisitorCount } from "@/components/visitor-count";
 import { meta } from "@/lib/content";
 import { m } from "@/lib/labels";
-import { APP_URL, REPO_URL } from "@/lib/site";
+import { REPO_URL, SITE_URL } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -17,7 +17,7 @@ const plexSans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"
 const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
-  ...(APP_URL ? { metadataBase: new URL(APP_URL) } : {}),
+  metadataBase: new URL(SITE_URL),
   title: { default: meta.name + " · " + m.masthead.tagline, template: "%s · " + meta.name },
   description: m.masthead.sub,
   // The image comes from app/opengraph-image.png and is added to every page.

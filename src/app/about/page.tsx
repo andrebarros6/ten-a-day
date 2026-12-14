@@ -6,7 +6,7 @@ import { REPO_URL } from "@/lib/site";
 
 const a = m.about;
 
-export const metadata: Metadata = { title: a.num, description: meta.note };
+export const metadata: Metadata = { title: a.num, description: meta.note, alternates: { canonical: "/about/" } };
 
 const LEVELS: EvidenceLevel[] = ["strong", "moderate", "early"];
 

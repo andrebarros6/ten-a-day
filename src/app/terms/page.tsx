@@ -4,7 +4,7 @@ import { m } from "@/lib/labels";
 
 const x = m.terms;
 
-export const metadata: Metadata = { title: x.num, description: x.title };
+export const metadata: Metadata = { title: x.num, description: x.title, alternates: { canonical: "/terms/" } };
 
 export default function TermsPage() {
   return (

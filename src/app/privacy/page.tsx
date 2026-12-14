@@ -5,7 +5,7 @@ import { m } from "@/lib/labels";
 
 const p = m.privacy;
 
-export const metadata: Metadata = { title: p.num, description: p.title };
+export const metadata: Metadata = { title: p.num, description: p.title, alternates: { canonical: "/privacy/" } };
 
 export default function PrivacyPage() {
   return (

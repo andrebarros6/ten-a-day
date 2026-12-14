@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { TrainView } from "@/components/train";
 import { m } from "@/lib/labels";
 
-export const metadata: Metadata = { title: m.train.title, description: m.train.intro };
+export const metadata: Metadata = { title: m.train.title, description: m.train.intro, alternates: { canonical: "/train/" } };
 
 export default function TrainPage() {
   return (

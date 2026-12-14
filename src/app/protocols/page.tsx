@@ -7,7 +7,7 @@ import { m } from "@/lib/labels";
 
 const H = m.hub;
 
-export const metadata: Metadata = { title: H.num, description: H.lede };
+export const metadata: Metadata = { title: H.num, description: H.lede, alternates: { canonical: "/protocols/" } };
 
 export default function ProtocolsPage() {
   return (

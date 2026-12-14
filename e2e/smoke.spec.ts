@@ -220,3 +220,32 @@ test("wider screens: the sections are tabs under the header", async ({ page }) =
   expect(box.y).toBeLessThan(400);
   await expect(nav.getByRole("link", { name: "Train" })).toHaveAttribute("aria-current", "page");
 });
+
+test("discoverability: robots, sitemap, manifest, llms.txt, security.txt and canonical links", async ({ request, page }) => {
+  const SITE = "https://uberman.barrosbuilds.com";
+  const robots = await request.get("/robots.txt");
+  expect(robots.ok()).toBe(true);
+  expect(await robots.text()).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain(`<loc>${SITE}/protocol/food/</loc>`);
+  expect(sitemap).toContain(`<loc>${SITE}/privacy/</loc>`);
+  // Eat stays out of the sitemap until launch day.
+  expect(sitemap).not.toContain("/eat/");
+
+  const manifest = await (await request.get("/manifest.webmanifest")).json();
+  expect(manifest).toMatchObject({ short_name: "Uberman", start_url: "/", display: "standalone" });
+  for (const icon of manifest.icons) expect((await request.get(icon.src)).ok()).toBe(true);
+
+  const llms = await request.get("/llms.txt");
+  expect(await llms.text()).toContain(`(${SITE}/protocol/sleep/)`);
+  expect((await request.get("/.well-known/security.txt")).ok()).toBe(true);
+  expect(await (await request.get("/.well-known/security.txt")).text()).toMatch(/^Contact: https:\/\/github\.com\/.+\/security\/advisories\/new$/m);
+  expect((await request.get("/apple-touch-icon.png")).ok()).toBe(true);
+
+  await page.goto("/protocol/food/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${SITE}/protocol/food/`);
+  await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
+  await page.goto("/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${SITE}/`);
+});

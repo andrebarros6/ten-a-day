@@ -14,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/protocol/[slug]">): Promise<Metadata> {
   const p = bySlug((await params).slug);
-  return p ? { title: p.name, description: p.summary } : {};
+  return p ? { title: p.name, description: p.summary, alternates: { canonical: "/protocol/" + p.slug + "/" } } : {};
 }
 
 export default async function ProtocolPage({ params }: PageProps<"/protocol/[slug]">) {

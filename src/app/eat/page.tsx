@@ -7,6 +7,7 @@ import { EAT_LIVE } from "@/lib/site";
 export const metadata: Metadata = {
   title: m.body.title,
   description: m.body.intro,
+  alternates: { canonical: "/eat/" },
   ...(EAT_LIVE ? {} : { robots: { index: false, follow: false } }),
 };
 

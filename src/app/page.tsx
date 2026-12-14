@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { DayList, RhythmChart, ScoreBlock, ShareBlock, TimeInputs } from "@/components/today";
 import { ReadinessNote } from "@/components/today-cards";
 import { meta } from "@/lib/content";
 import { m } from "@/lib/labels";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function TodayPage() {
   return (
