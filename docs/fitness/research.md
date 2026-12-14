@@ -17,7 +17,7 @@ One training engine can serve all five goals: the evidence points to the same co
 - **Strength:** heavy loads (75 to 90%), modest volume, frequent practice of the main lifts. The only goal where gym access really matters.
 - **Endurance:** mostly easy aerobic work, 1 to 2 interval sessions, 2 heavy lifting sessions, carbs scaled to training hours.
 - **General health:** WHO minimums; 30 to 60 minutes of strength a week gets most of the benefit.
-- **23% to 14% body fat (worked example):** about 15 to 22 weeks of dieting for a typical man, 20 to 26 weeks with diet breaks. Home body fat readings are rough, so the app should track trends.
+- **26% to 16% body fat (worked example, a made-up 92 kg man):** about 17 to 25 weeks of dieting, roughly 20 to 30 weeks with diet breaks. Home body fat readings are rough, so the app should track trends.
 - **Uberman:** sleep is part of the plan. Short sleep shifted weight loss from fat to muscle in a controlled trial, so Uberman's sleep data should drive training and calorie adjustments.
 
 ## Uberman app today
@@ -225,7 +225,7 @@ Sources: fat loss from [Helms et al. 2014](https://pmc.ncbi.nlm.nih.gov/articles
 
 ## Body fat target to timeline
 
-Going from 23% to 14% body fat takes roughly 15 to 22 weeks of dieting for a typical man, plus a buffer for breaks, if lean mass is kept. The app can compute this from three inputs: current weight, current body fat % and target body fat %.
+In the worked example below, going from 26% to 16% body fat takes roughly 17 to 25 weeks of dieting, plus a buffer for breaks, if lean mass is kept. The app can compute this from three inputs: current weight, current body fat % and target body fat %.
 
 **The formula.** Assume lean mass stays the same (realistic with lifting and high protein):
 
@@ -237,13 +237,13 @@ Going from 23% to 14% body fat takes roughly 15 to 22 weeks of dieting for a typ
 \text{Weeks} = \frac{\ln(\text{target weight} / \text{current weight})}{\ln(1 - r)} \quad r = \text{weekly loss rate}
 ```
 
-**Worked example: 23% to 14%, assuming an 85 kg man.** Lean mass is 65.5 kg, so target weight is 76.1 kg, a loss of about 8.9 kg of fat.
+**Worked example: 26% to 16%, for a made-up 92 kg man.** Lean mass is 68.1 kg, so target weight is 81.0 kg, a loss of about 11 kg of fat.
 
 | Weekly loss rate | Weeks of dieting | Approx. daily deficit at start | Fits |
 | --- | --- | --- | --- |
-| 0.5% of body weight | about 22 | about 470 kcal | Easiest to sustain, best for muscle |
-| 0.75% | about 15 | about 700 kcal | Good default |
-| 1.0% | about 11 | about 940 kcal | Aggressive, more muscle and performance risk |
+| 0.5% of body weight | about 25 | about 510 kcal | Easiest to sustain, best for muscle |
+| 0.75% | about 17 | about 760 kcal | Good default |
+| 1.0% | about 13 | about 1,010 kcal | Aggressive, more muscle and performance risk |
 
 Daily deficit uses about 7,700 kcal per kg of mixed tissue lost; the true figure is higher for pure fat (about 9,400 kcal/kg) ([Hall et al. 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3880593)).
 
@@ -251,9 +251,9 @@ Daily deficit uses about 7,700 kcal per kg of mixed tissue lost; the true figure
 
 - **Metabolic slowdown.** Energy use falls as weight drops, so a fixed deficit shrinks over time. The old "3,500 kcal per pound" rule overestimates loss about twofold over a year ([Hall et al. 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3880593)). The app should recalculate targets every 2 weeks.
 - **Slower at the end.** Leaner people should lose more slowly to protect muscle; keep within 0.5 to 1% a week and drift toward 0.5% in the last phase. The lower-rate-when-leaner rule is common coaching practice with weak direct evidence (range from [Helms et al. 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492)).
-- **Diet breaks.** In the MATADOR trial, 2 weeks of dieting followed by 2 weeks at maintenance gave more fat loss than continuous dieting (12.3 vs 8.0 kg) ([Byrne et al. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5803575)). One trial in obese men, so moderate evidence. A practical option: a 1 to 2 week maintenance break every 8 to 12 weeks. With breaks, plan about 20 to 26 weeks for 23% to 14%.
+- **Diet breaks.** In the MATADOR trial, 2 weeks of dieting followed by 2 weeks at maintenance gave more fat loss than continuous dieting (12.3 vs 8.0 kg) ([Byrne et al. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5803575)). One trial in obese men, so moderate evidence. A practical option: a 1 to 2 week maintenance break every 8 to 12 weeks. With breaks, plan roughly 20 to 30 weeks for the 26% to 16% example.
 
-**Measurement caveat.** Across 15 impedance devices, total error against a lab reference ranged from about 3 to 13 percentage points of body fat ([Siedler et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10404482)). The same scale is better at showing a trend than an absolute number. So the app should track the trend (same device, same time of day, weekly average) and pair it with waist measurement and weight, and present the 14% target as an estimate.
+**Measurement caveat.** Across 15 impedance devices, total error against a lab reference ranged from about 3 to 13 percentage points of body fat ([Siedler et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10404482)). The same scale is better at showing a trend than an absolute number. So the app should track the trend (same device, same time of day, weekly average) and pair it with waist measurement and weight, and present the target body fat % as an estimate.
 
 ## Sleep and recovery: the Uberman link
 
@@ -277,7 +277,7 @@ The research supports one shared engine with goal presets, not five separate app
 
 **Onboarding (in this order)**
 
-1. Goal: fat loss, hypertrophy, strength, endurance, general health. Allow a primary and a secondary goal (for example fat loss plus strength), since most users mix them.
+1. Goal: fat loss, hypertrophy, strength, endurance, general health. Allow a primary and a secondary goal (for example fat loss plus strength), since most users mix them. (Owner's decision, 14 December 2026: one goal only in v1. See `prd.md`.)
 2. Body data: sex, age, height, weight, current body fat % (or "don't know" with a photo or waist-based estimate), target body fat %.
 3. Training setup: equipment (gym, home with a kit checklist, bodyweight), days per week (2 to 6), session length, experience level.
 4. Uberman link: import wake and bed times so both apps share one schedule.

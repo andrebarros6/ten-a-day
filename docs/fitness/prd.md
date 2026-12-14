@@ -21,7 +21,7 @@ This line opens onboarding and the About page. Keep it word for word.
 
 ### Version 1 (build this)
 
-1. **Goal selector** on the start screen: fat loss, hypertrophy, strength, endurance, general health. One primary goal is required. A secondary goal is an open question (see Open items).
+1. **Goal selector** on the start screen: fat loss, hypertrophy, strength, endurance, general health. Exactly one goal (decided 14 December 2026: no secondary goal in v1).
 2. **Body fat target picker:** current body fat % (or "I don't know" with a waist-based estimate) and target %. Shows target weight, weeks needed at 0.5%, 0.75% and 1% a week, and a finish date. The user picks a pace.
 3. **Equipment setting:** gym, home (with a kit checklist: dumbbells, bands, bench, pull-up bar) or bodyweight. Every exercise shown is filtered by this setting.
 4. **Weekly training plan** from one shared engine with five goal presets, for 2 to 6 days a week (see Behaviour rules).
@@ -37,7 +37,7 @@ This line opens onboarding and the About page. Keep it word for word.
 - **Nutrition v2:** recipes scaled to hit the day's macros, filtered by diet preference (vegetarian, low-carb and so on, treated as preferences, not goals).
 - **Nutrition v3:** a weekly meal plan built from v2 recipes, plus a merged shopping list.
 - Lengthened-partial reps and other weak-evidence methods as options, not defaults.
-- Sign-in and sync across devices. Out of scope while the app is local-first; the data shapes allow adding a backend later.
+- **A database for all user data, when Uberman becomes an installable app** (owner's decision, 14 December 2026). It brings sign-in and sync across devices, and it removes the main risk of local-first storage: browsers can delete local storage, and Safari does so after 7 days without a visit unless the site is on the home screen. Until then there is no backup or export. The data shapes allow adding the database without changing the UI. Account deletion must remove every stored record when it ships.
 
 ### Out of scope
 
@@ -90,7 +90,7 @@ This line opens onboarding and the About page. Keep it word for word.
 
 ## Data
 
-**Decided 2026-12-08: local-first.** Like Uberman today (see `/prd.md`, decisions of 2026-10-11), the fitness tabs have no backend and no accounts. Everything is stored in the browser's `localStorage` under a `tenaday.fitness.*` key prefix, next to Uberman's own `tenaday.*` keys, and uses Uberman's existing merge rule for changes made in another tab.
+**Decided 2026-12-08: local-first.** Like Uberman today (see `/prd.md`, decisions of 2026-10-11), the fitness tabs have no backend and no accounts. Everything is stored in the browser's `localStorage`, one key per area next to Uberman's own `tenaday.v1`: workouts in `tenaday.train.v1` (already shipped), nutrition in `tenaday.food.v1` and body data and targets in `tenaday.body.v1` (decided 14 December 2026, replacing the earlier `tenaday.fitness.*` prefix so saved workouts never need moving). Each uses Uberman's existing merge rule for changes made in another tab.
 
 - Read Uberman's wake and bed times, sleep ticks and 7-day score from its existing keys; do not copy them.
 - Write the "Train early" and food protocol ticks through Uberman's own tick store, so both views stay in step.
@@ -99,21 +99,22 @@ This line opens onboarding and the About page. Keep it word for word.
 
 ## Open items
 
-1. The owner's real weight, height and body fat measurement method, to replace the 85 kg worked example.
-2. Secondary goal in v1, or one goal only? Draft spec assumes allowed, and that it changes training only, never calories.
-3. Exact default numbers per goal are taken from the middle of each research range and marked as guesses in the spec.
+1. Closed 14 December 2026: the docs and tests use a made-up worked example (92 kg man, 26% to 16% body fat), not the owner's numbers.
+2. Closed 14 December 2026: one goal only in v1. A secondary goal can be added later; it would change training only, never calories.
+3. Closed 14 December 2026: the default numbers per goal (the middle of each research range, in the spec's "Engine rules" table) are approved. The app says on the Eat screen that they are practical defaults from the middle of the research ranges, not exact figures.
+4. Open: three nutrition details need sourced research before they are built: activity factor levels from training days and steps, the waist-based body fat estimate, and the wording of the health check.
 
 ## Acceptance checks
 
 - Onboarding opens with the opening principle and caveat, word for word.
 - Each of the five goals produces a different week; switching equipment from gym to bodyweight changes exercises but not the number or type of sessions.
-- An 85 kg user at 23% body fat targeting 14% sees a target weight of about 76 kg and about 22, 15 and 11 weeks at 0.5%, 0.75% and 1% a week.
+- A 92 kg user at 26% body fat targeting 16% sees a target weight of about 81 kg and about 25, 17 and 13 weeks at 0.5%, 0.75% and 1% a week.
 - Calories never fall below resting energy, and the planned loss rate never exceeds 1% a week.
 - Logging every set at the top of the rep range at target RIR raises the next session's suggested load by one step.
 - A 2-week weight trend 30% slower than planned changes calories by no more than 150 kcal.
 - Three unticked sleep nights in a row show reduced sets and a slower pace on the next plan.
 - Any health-check yes turns off the deficit and shows the professional note.
 - Logging a workout ticks "Train early" in Uberman for that day.
-- All fitness data stays on the device: no network requests carry it, and deleting data on the Privacy page removes every `tenaday.fitness.*` key.
+- All fitness data stays on the device: no network requests carry it, and deleting data on the Privacy page removes `tenaday.train.v1`, `tenaday.food.v1` and `tenaday.body.v1`.
 - No horizontal scroll at 360 px; all text readable in both themes.
 - Unit tests cover the calorie, macro, body fat timeline, progression and recalibration functions.

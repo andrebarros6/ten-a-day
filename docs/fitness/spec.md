@@ -42,7 +42,7 @@ V1 has 8 onboarding steps and 9 main screens. The mockup covers the ones marked 
 | # | Screen | Key elements | In mockup |
 | --- | --- | --- | --- |
 | O1 | Premise | The opening line and caveat, one Start button | Yes |
-| O2 | Goal | Five goal cards; optional secondary goal **(guess, open question 2)** | Yes |
+| O2 | Goal | Five goal cards, pick exactly one | Yes |
 | O3 | Body data | Sex, age, height, weight, body fat % or "I don't know" (waist-based estimate) | Yes |
 | O4 | Body fat target | Current and target % sliders, target weight, three pace options with weeks and finish date | Yes |
 | O5 | Training setup | Equipment (gym, home with kit checklist, bodyweight), days a week 2 to 6, session length, experience | Yes |
@@ -61,7 +61,7 @@ V1 has 8 onboarding steps and 9 main screens. The mockup covers the ones marked 
 
 ## Engine rules
 
-The goal preset sets the numbers; the structure is shared. Defaults below take the middle of each research range **(guess on the exact defaults)**.
+The goal preset sets the numbers; the structure is shared. Defaults below take the middle of each research range. Approved by the owner on 14 December 2026; the Eat screen says they are practical defaults, not exact figures.
 
 | Goal | Calories vs maintenance | Protein g/kg | Main rep range, RIR | Weekly sets per muscle (beginner, intermediate) | Cardio |
 | --- | --- | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ The goal preset sets the numbers; the structure is shared. Defaults below take t
 
 **Calories.** Katch-McArdle when body fat is entered, else Mifflin-St Jeor, times an activity factor from days and steps. Protein first, then fat at 25% of calories, carbs fill the rest. For fat loss the deficit comes from the pace: weekly loss in kg times 7,700 divided by 7.
 
-**Secondary goal.** If chosen, it changes training only, never calories: fat loss plus strength keeps the deficit and swaps the main lifts to the strength rep range **(guess)**.
+**One goal only** (decided 14 December 2026). A secondary goal may come later; if it does, it changes training only, never calories.
 
 **Progression.** Double progression: when every set hits the top of the rep range at the target RIR, the next session adds the smallest load step (2.5 kg barbell, 1 to 2 kg dumbbell; bodyweight moves to the next progression).
 
@@ -90,7 +90,7 @@ Twelve record types kept in the browser's `localStorage` next to Uberman's state
 | Table | Main fields | Written when |
 | --- | --- | --- |
 | profile | user_id, sex, birth_year, height_cm, units, health_flags, activity_level | Onboarding, settings |
-| goal | user_id, primary (fat_loss, hypertrophy, strength, endurance, health), secondary, started_on | Onboarding, goal change |
+| goal | user_id, primary (fat_loss, hypertrophy, strength, endurance, health), started_on | Onboarding, goal change |
 | body_target | user_id, start_weight_kg, start_bf_pct, target_bf_pct, pace_pct_per_week, target_weight_kg, projected_end | Onboarding, every recalibration |
 | training_setup | user_id, equipment (gym, home, bodyweight), home_kit[], days_per_week, session_min, experience | Onboarding, settings |
 | exercise | id, name, pattern, equipment[], muscles[], progression_next_id, cues | Seed data |
@@ -123,8 +123,8 @@ Type: Bricolage Grotesque for headings and row titles, IBM Plex Sans for body, I
 
 Two answers from the owner change the design; the mockup uses the guess in brackets until then.
 
-1. The owner's weight, height, age and body fat measurement method. The mockup uses 85 kg, 180 cm, 35 years, which gives a target of about 76 kg and 15 weeks at 0.75% a week. (Guess: smart scale.)
-2. Secondary goal in v1, or one goal only? (Guess: allowed, training only.)
+1. Closed 14 December 2026: the worked example is made up, not the owner's numbers. A 92 kg man, 183 cm, 38 years, going from 26% to 16% body fat, gives a target of about 81 kg and 17 weeks at 0.75% a week. (Assumed measurement: smart scale.)
+2. Closed 14 December 2026: one goal only in v1.
 
 Decided on 8 December 2026: the app lives inside Uberman as new tabs, local-first with no accounts or backend for now.
 
