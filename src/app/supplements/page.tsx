@@ -7,31 +7,31 @@ const s = m.supplements;
 
 export const metadata: Metadata = { title: s.title, description: s.lede };
 
-const dt = "mono text-xs tracking-[0.09em] text-muted uppercase";
+const dt = "mono text-xs tracking-label text-muted uppercase";
 
 export default function SupplementsPage() {
   return (
     <section className="panel">
       <PageHead num={s.num} title={s.title} lede={s.lede} />
-      <p className="note max-w-[66ch]">
+      <p className="note max-w-read">
         {s.note} <span className="mono">{s.timestamp}</span>.
       </p>
 
       <div>
         {supplements.map((x) => (
-          <article key={x.name} className="grid max-w-[66ch] gap-2 border-b border-line py-[18px] first:pt-0">
-            <h2 className="text-[22px] font-bold">{x.name}</h2>
+          <article key={x.name} className="grid max-w-read gap-2 border-b border-line py-4.5 first:pt-0">
+            <h2 className="text-h2 font-bold">{x.name}</h2>
             <span className="mono text-sm">
               {s.dose} {x.doseStated}
             </span>
             {/* Cautions stay in the open here, never behind a toggle. */}
             <dl className="grid gap-1.5">
               <dt className={dt}>{s.use}</dt>
-              <dd className="mb-1 text-[15.5px]">{x.statedUse}</dd>
+              <dd className="mb-1 text-body-sm">{x.statedUse}</dd>
               <dt className={dt}>{s.research}</dt>
-              <dd className="mb-1 text-[15.5px]">{x.evidenceSummary}</dd>
+              <dd className="mb-1 text-body-sm">{x.evidenceSummary}</dd>
               <dt className={dt}>{s.watchOut}</dt>
-              <dd className="mb-1 text-[15.5px]">{x.caution}</dd>
+              <dd className="mb-1 text-body-sm">{x.caution}</dd>
             </dl>
             <StudyList studies={x.studies} />
           </article>

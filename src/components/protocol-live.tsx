@@ -56,7 +56,7 @@ export function BreathingPacer() {
   return (
     <div className="tool">
       <span className="label">{m.pacer.label}</span>
-      <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-[18px]">
+      <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-4.5">
         <div className="lung" aria-hidden="true">
           <span
             style={
@@ -67,7 +67,7 @@ export function BreathingPacer() {
           />
         </div>
         <div>
-          <div className="min-h-[2.3em] font-display text-[21px] leading-[1.15] font-bold" aria-live="polite">
+          <div className="min-h-[2.3em] font-display text-h2 leading-[1.15] font-bold" aria-live="polite">
             {text}
           </div>
           <Button

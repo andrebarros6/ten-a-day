@@ -15,8 +15,8 @@ export function Streak() {
   return (
     <div className="text-right" aria-live="polite">
       <span className="label">{m.masthead.streak}</span>
-      <b className="block font-display text-[34px] leading-none font-bold">{s}</b>
-      <span className="text-[13px] text-muted">{s === 1 ? m.masthead.day : m.masthead.days}</span>
+      <b className="stat text-stat">{s}</b>
+      <span className="text-note text-muted">{s === 1 ? m.masthead.day : m.masthead.days}</span>
     </div>
   );
 }
@@ -46,7 +46,7 @@ export function Tabs() {
   return (
     <nav
       aria-label={m.nav.label}
-      className="sticky top-[env(safe-area-inset-top,0px)] z-[5] mt-[18px] border-b border-line bg-bg"
+      className="sticky top-[env(safe-area-inset-top,0px)] z-[5] mt-4.5 border-b border-line bg-bg"
     >
       <div ref={strip} className="tabs-scroll relative flex gap-0.5 overflow-x-auto pt-1.5">
         {TABS.map((t) => (

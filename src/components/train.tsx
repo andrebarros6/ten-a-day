@@ -353,12 +353,12 @@ function PlanView({ plan, days, sessions, onEdit }: { plan: Plan; days: Day[]; s
   return (
     <div className="grid gap-7">
       <div className="grid gap-1.5">
-        <h2 className="text-[clamp(28px,7vw,38px)] font-bold">{t(P.title, { weeks: plan.weeks })}</h2>
+        <h2 className="text-title font-bold">{t(P.title, { weeks: plan.weeks })}</h2>
         <p>{t(P.summary, { days: days.length, split: P.splits[plan.split], minutes: o.minutes })}</p>
       </div>
 
       {r === "amber" && (
-        <p className="rounded-[6px] bg-accent-soft px-3.5 py-2.5 text-[15px]" role="status">
+        <p className="callout" role="status">
           {P.amber}
         </p>
       )}
@@ -366,10 +366,10 @@ function PlanView({ plan, days, sessions, onEdit }: { plan: Plan; days: Day[]; s
       <div className="card" data-testid="next-session">
         <span className="label">{P.next}</span>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <b className="font-display text-[26px] leading-tight">{days[next].name}</b>
+          <b className="font-display text-h1 leading-tight">{days[next].name}</b>
           <span className="mono text-sm text-muted">{t(P.about, { n: days[next].minutes })}</span>
         </div>
-        <p className="text-[15px] text-muted">{days[next].items.map((i) => i.name).join(" · ")}</p>
+        <p className="text-body-sm text-muted">{days[next].items.map((i) => i.name).join(" · ")}</p>
         <div>
           <Button type="button" className="min-h-12 px-6 text-lg" onClick={() => startDraft(plan, days, next, sessions, r)}>
             {P.start}
@@ -388,13 +388,13 @@ function PlanView({ plan, days, sessions, onEdit }: { plan: Plan; days: Day[]; s
               </span>
               <div className="grid min-w-0 gap-1">
                 {wd.lift != null && <DayDetails day={days[wd.lift]} units={o.units} onStart={() => startDraft(plan, days, wd.lift!, sessions, r)} />}
-                {wd.cardio && <p className="text-[15px]">{t(P.cardio[wd.cardio.kind], { n: wd.cardio.minutes })}</p>}
+                {wd.cardio && <p className="text-body-sm">{t(P.cardio[wd.cardio.kind], { n: wd.cardio.minutes })}</p>}
                 {wd.lift == null && !wd.cardio && <p className="text-muted">{P.rest}</p>}
               </div>
             </li>
           ))}
         </ol>
-        <p className="text-[15px]">
+        <p className="text-body-sm">
           {plan.steps[0] === plan.steps[1]
             ? t(P.steps, { lo: plan.steps[0].toLocaleString("en") })
             : t(P.stepsRange, { lo: plan.steps[0].toLocaleString("en"), hi: plan.steps[1].toLocaleString("en") })}
@@ -420,7 +420,7 @@ function PlanView({ plan, days, sessions, onEdit }: { plan: Plan; days: Day[]; s
       {toast && (
         <div
           role="status"
-          className="fixed bottom-[calc(18px+env(safe-area-inset-bottom,0px))] left-1/2 z-[9] max-w-[90vw] -translate-x-1/2 rounded-[5px] bg-ink px-4 py-[9px] text-sm text-bg"
+          className="toast"
         >
           {toast}
         </div>
@@ -437,7 +437,7 @@ function DayDetails({ day, units, onStart }: { day: Day; units: Setup["units"]; 
       </summary>
       <ul className="mt-2 grid gap-1.5">
         {day.items.map((it) => (
-          <li key={it.name} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 text-[15px]">
+          <li key={it.name} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 text-body-sm">
             <span>
               {it.name}
               {it.superset && <span className="ml-1.5 text-muted">({it.superset})</span>}
@@ -445,7 +445,7 @@ function DayDetails({ day, units, onStart }: { day: Day; units: Setup["units"]; 
             <span className="mono text-right">
               {it.sets} × {range(it.reps, it.max)}
             </span>
-            <span className="col-span-2 text-[13.5px] text-muted">
+            <span className="col-span-2 text-note text-muted">
               {loadLabel(it.weight, it, units)}, rest {rest(it.rest)}
             </span>
           </li>
@@ -482,11 +482,11 @@ function Logger({ plan, days, draft, sessions }: { plan: Plan; days: Day[]; draf
     <div className="grid gap-6">
       <div className="grid gap-1">
         <span className="label">{L.title}</span>
-        <h2 className="text-[clamp(28px,7vw,38px)] font-bold">{day.name}</h2>
+        <h2 className="text-title font-bold">{day.name}</h2>
         <p className="mono text-sm text-muted" aria-live="polite">
           {t(L.progress, { done, total })}
         </p>
-        {r === "amber" && <p className="rounded-[6px] bg-accent-soft px-3.5 py-2.5 text-[15px]">{T.plan.amber}</p>}
+        {r === "amber" && <p className="callout">{T.plan.amber}</p>}
       </div>
 
       {day.items.map((it) => (
@@ -590,12 +590,12 @@ function ExerciseCard({
           </Button>
         )}
       </div>
-      <p className="mono text-[13.5px]">
+      <p className="mono text-note">
         {t(L.target, { sets: rows.length || it.sets, reps: range(it.reps, it.max), rir: range(it.rir[0], it.rir[1]), rest: rest(it.rest) })}
       </p>
       {it.superset && <p className="note">{T.plan.paired}</p>}
-      {s.last && <p className="text-[14.5px]">{t(L.last, { sets: lastLabel(s.last, units) })}</p>}
-      {advice && <p className="text-[14.5px] text-muted">{advice}</p>}
+      {s.last && <p className="text-sm">{t(L.last, { sets: lastLabel(s.last, units) })}</p>}
+      {advice && <p className="text-sm text-muted">{advice}</p>}
       {cue && <p className="note">{cue}</p>}
 
       {swapping && (
@@ -619,7 +619,7 @@ function ExerciseCard({
       )}
 
       <div className="grid gap-2">
-        <div className="setrow label !text-[11px]" aria-hidden>
+        <div className="setrow label !text-micro" aria-hidden>
           <span>{t(L.set, { n: "" }).trim()}</span>
           <span>{bw ? "" : L.load + " (" + units + ")"}</span>
           <span className="text-center">{L.reps}</span>

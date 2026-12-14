@@ -47,19 +47,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <div className="mx-auto max-w-[780px] px-[18px] pt-5 pb-14">
+        <div className="mx-auto max-w-page px-4.5 pt-5 pb-14">
           <header className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <Link
                 href="/"
-                className="font-display text-[clamp(34px,9vw,52px)] leading-[1.12] font-bold tracking-[-0.02em] text-ink no-underline"
+                className="font-display text-display leading-[1.12] font-bold tracking-[-0.02em] text-ink no-underline"
               >
                 {meta.name}
               </Link>
-              <p className="mt-1 font-display text-[clamp(17px,4.4vw,21px)] leading-snug font-medium text-ink">
+              <p className="mt-1 font-display text-tagline leading-snug font-medium text-ink">
                 {m.masthead.tagline}
               </p>
-              <p className="mt-1.5 max-w-[46ch] text-[15px] text-muted">{m.masthead.sub}</p>
+              <p className="mt-1.5 max-w-[46ch] text-body-sm text-muted">{m.masthead.sub}</p>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-3">
               <Logo className="size-[clamp(64px,16vw,96px)]" />
@@ -72,7 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main>{children}</main>
 
           <footer className="mt-10 grid gap-3 border-t border-line pt-4">
-            <p className="note max-w-[66ch]">{m.footer.disclaimer}</p>
+            <p className="note max-w-read">{m.footer.disclaimer}</p>
             <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 text-sm">
               <span className="flex flex-wrap gap-x-4 gap-y-1">
                 <Link href="/privacy/">{m.footer.privacy}</Link>

@@ -23,12 +23,12 @@ export function TimeInputs() {
         id={which}
         value={state[which]}
         onChange={(e) => setTime(which, e.target.value)}
-        className="mono rounded-[5px] border border-line bg-surface px-[9px] py-[7px] text-base"
+        className="field mono"
       />
     </label>
   );
   return (
-    <div className="flex flex-wrap items-end gap-x-[22px] gap-y-3.5">
+    <div className="flex flex-wrap items-end gap-x-5.5 gap-y-3.5">
       {field("wake", m.times.wake)}
       {field("bed", m.times.bed)}
       <p className="flex-[1_1_220px] text-sm text-muted">{m.times.hint}</p>
@@ -106,7 +106,7 @@ export function RhythmChart() {
           </text>
         </svg>
       </div>
-      <figcaption className="mt-1.5 text-[13px] text-muted">{m.rhythm.caption}</figcaption>
+      <figcaption className="mt-1.5 text-note text-muted">{m.rhythm.caption}</figcaption>
     </figure>
   );
 }
@@ -126,13 +126,13 @@ export function DayList() {
           <li key={n} className={done ? "is-done" : undefined}>
             <input type="checkbox" id={"chk-" + n} checked={done} onChange={(e) => tick(n, e.target.checked)} />
             <div>
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2 text-[13px] text-muted">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2 text-note text-muted">
                 <span className="mono text-ink">{windowLabel(n, state.wake, state.bed)}</span>
                 <span>{windowHint(n, state.wake, state.bed)}</span>
                 {showNow && <span className="chip-now">{m.today.now}</span>}
               </div>
               <label htmlFor={"chk-" + n}>{p.name}</label>
-              <p className="text-[15px] text-muted">{p.todayLine}</p>
+              <p className="text-body-sm text-muted">{p.todayLine}</p>
               <Link href={"/protocol/" + p.slug + "/"} className="text-sm">
                 {t(m.today.more, { n })}
               </Link>
@@ -158,10 +158,10 @@ export function ScoreBlock() {
         : t(m.today.scoreMore, { n: KEEP - count });
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] items-end gap-x-7 gap-y-[22px]">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] items-end gap-x-7 gap-y-5.5">
       <div>
         <span className="label">{m.today.scoreLabel}</span>
-        <div className="font-display text-[46px] leading-none font-bold">
+        <div className="stat text-stat-lg">
           <span data-testid="score">{count}</span>
           <span className="text-2xl text-muted"> / 10</span>
         </div>
@@ -230,7 +230,7 @@ export function ShareBlock() {
       <pre
         ref={pre}
         data-testid="share-text"
-        className="mono m-0 min-h-[7.5em] rounded-[5px] border border-line bg-surface px-3.5 py-3 text-[13.5px] leading-normal break-words whitespace-pre-wrap"
+        className="mono m-0 min-h-[7.5em] rounded-control border border-line bg-surface px-3.5 py-3 text-note leading-normal break-words whitespace-pre-wrap"
       >
         {text}
       </pre>
@@ -243,7 +243,7 @@ export function ShareBlock() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-[calc(18px+env(safe-area-inset-bottom,0px))] left-1/2 z-[9] -translate-x-1/2 rounded-[5px] bg-ink px-4 py-[9px] text-sm text-bg"
+          className="toast"
         >
           {toast}
         </div>

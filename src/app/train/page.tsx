@@ -8,7 +8,7 @@ export default function TrainPage() {
   return (
     <section className="panel">
       <div className="grid gap-1.5">
-        <h1 className="text-[clamp(30px,8vw,44px)] font-bold">{m.train.title}</h1>
+        <h1 className="text-title font-bold">{m.train.title}</h1>
         <p className="max-w-[60ch] text-muted">{m.train.intro}</p>
       </div>
       <TrainView />

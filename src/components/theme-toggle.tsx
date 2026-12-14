@@ -34,7 +34,7 @@ export function ThemeToggle() {
   return (
     <div role="group" aria-label={m.theme.label} className="inline-flex items-center gap-2">
       <span className="label">{m.theme.label}</span>
-      <span className="inline-flex overflow-hidden rounded-[5px] border border-line">
+      <span className="inline-flex overflow-hidden rounded-control border border-line">
         {OPTIONS.map((o) => (
           <button
             key={o}
@@ -42,7 +42,7 @@ export function ThemeToggle() {
             aria-pressed={theme === o}
             onClick={() => choose(o)}
             className={
-              "px-2.5 py-1 text-[13px] " + (theme === o ? "bg-ink font-semibold text-bg" : "bg-surface text-muted")
+              "px-2.5 py-1 text-note " + (theme === o ? "bg-ink font-semibold text-bg" : "bg-surface text-muted")
             }
           >
             {m.theme[o]}

@@ -25,13 +25,13 @@ export default async function ProtocolPage({ params }: PageProps<"/protocol/[slu
     <article className="panel">
       <div className="grid gap-2.5">
         <PageHead num={t(m.protocol.num, { nn })} title={p.name} lede={p.summary} />
-        <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4.5 gap-y-2 text-sm">
           <ProtocolWhen n={p.number} />
           <EvidencePips level={p.evidenceLevel} />
         </div>
       </div>
 
-      {p.note && <p className="max-w-[66ch] rounded bg-accent-soft px-3 py-2 text-[13.5px] text-ink">{p.note}</p>}
+      {p.note && <p className="callout small max-w-read">{p.note}</p>}
 
       <div className="sec">
         <h2>{m.protocol.doThis}</h2>
@@ -63,11 +63,11 @@ export default async function ProtocolPage({ params }: PageProps<"/protocol/[slu
       {p.caution && (
         <div className="sec">
           <h2>{m.protocol.watchOut}</h2>
-          <p className="text-[15px] text-muted">{p.caution}</p>
+          <p className="text-body-sm text-muted">{p.caution}</p>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-[18px] gap-y-3 border-t border-line pt-4">
+      <div className="flex flex-wrap items-center gap-x-4.5 gap-y-3 border-t border-line pt-4">
         <MarkDoneButton n={p.number} />
         <span className="note">
           {m.protocol.episodeAt} <span className="mono">{p.episodeTimestamps}</span>
