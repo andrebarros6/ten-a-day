@@ -5,9 +5,11 @@ import {
   EMPTY_FOOD,
   KEEP_DAYS,
   macroKcal,
+  mealFor,
   newId,
   parseFood,
   proteinDone,
+  proteinMeals,
   removeEntry,
   setHabit,
   setWalk,
@@ -64,6 +66,19 @@ describe("the food tick", () => {
 });
 
 describe("helpers", () => {
+  it("the meal for the time of day", () => {
+    const at = (h: number) => mealFor(new Date(2026, 11, 17, h, 30));
+    expect([at(7), at(10), at(11), at(15), at(16), at(20), at(21), at(2)]).toEqual([
+      "breakfast", "breakfast", "lunch", "lunch", "dinner", "dinner", "snacks", "snacks",
+    ]);
+  });
+  it("counts meals with protein in the habits version", () => {
+    let s = EMPTY_FOOD;
+    expect(proteinMeals(dayOf(s, K))).toBe(0);
+    s = setHabit(s, K, "lunch", "protein", true, 1);
+    s = setHabit(s, K, "dinner", "plants", true, 2);
+    expect(proteinMeals(dayOf(s, K))).toBe(1);
+  });
   it("macro calories", () => {
     expect(macroKcal(58, 18, 60)).toBe(634);
   });

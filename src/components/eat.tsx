@@ -90,7 +90,14 @@ function Walk({ day, change }: { day: FoodDay; change: Change }) {
 }
 
 function Numbers({ day, date, plan, change, children }: { day: FoodDay; date: string; plan: Targets; change: Change; children: React.ReactNode }) {
-  const [adding, setAdding] = useState<Meal | null>(null);
+  // Today's "Log lunch" link opens the sheet straight away. This view only renders in the browser.
+  const [adding, setAdding] = useState<Meal | null>(() => {
+    const q = new URLSearchParams(window.location.search).get("add");
+    return (MEALS as readonly string[]).includes(q ?? "") ? (q as Meal) : null;
+  });
+  useEffect(() => {
+    if (window.location.search) window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, []);
   const sum = totals(day.entries);
   const kcal = roundKcal(plan.kcal);
   const p = roundG(plan.protein);

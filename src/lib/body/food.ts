@@ -53,6 +53,18 @@ export function weekOf(started: string, today: string): number {
 /* ---------- the food tick ---------- */
 
 /** Protein reached: the target in grams, or, in the habits version, protein at all three meals. */
+/** The meal that fits the time of day, for the "Log lunch" link on Today. */
+export function mealFor(now: Date): Meal {
+  const h = now.getHours();
+  if (h >= 4 && h < 11) return "breakfast";
+  if (h >= 11 && h < 16) return "lunch";
+  if (h >= 16 && h < 21) return "dinner";
+  return "snacks";
+}
+
+/** Meals with protein ticked, in the habits version. */
+export const proteinMeals = (day: FoodDay) => HABIT_MEALS.filter((m) => day.habits[m].protein).length;
+
 export function proteinDone(day: FoodDay, proteinTarget: number | null): boolean {
   if (proteinTarget == null) return HABIT_MEALS.every((m) => day.habits[m].protein);
   return proteinMet(totals(day.entries).p, proteinTarget);

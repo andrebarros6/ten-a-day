@@ -1,4 +1,5 @@
 import { DayList, RhythmChart, ScoreBlock, ShareBlock, TimeInputs } from "@/components/today";
+import { ReadinessNote } from "@/components/today-cards";
 import { meta } from "@/lib/content";
 import { m } from "@/lib/labels";
 
@@ -10,7 +11,10 @@ export default function TodayPage() {
       </h1>
       <TimeInputs />
       <RhythmChart />
-      <DayList />
+      <div className="grid gap-4">
+        <ReadinessNote />
+        <DayList />
+      </div>
       <ScoreBlock />
       <ShareBlock />
       <p className="note">{m.today.saved}</p>

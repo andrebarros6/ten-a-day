@@ -176,3 +176,93 @@ test("eat, habits version: protein at three meals plus a walk ticks Food and wal
   await page.goto("/");
   await expect(page.locator("#chk-9")).toBeChecked();
 });
+
+/* Today's cards. Default setup lifts Mon, Wed and Fri; 16 Dec 2026 is a Wednesday. */
+const WED_LUNCH = new Date(2026, 11, 16, 13, 0);
+const THU = new Date(2026, 11, 17, 9, 0);
+
+test("today: the workout card starts the next session and follows it", async ({ page }) => {
+  await page.clock.setFixedTime(WED_LUNCH);
+  await page.goto("/");
+  await expect(page.locator("#chk-3 ~ div")).toContainText("Strength or cardio. One rest day a week.");
+  await expect(page.getByTestId("train-card")).toHaveCount(0);
+  await expect(page.getByTestId("food-card")).toHaveCount(0);
+
+  await trainFor(page, "fatloss");
+  await page.goto("/");
+  const card = page.getByTestId("train-card");
+  await expect(card).toContainText("Full Body A");
+  await expect(card).toContainText(/About \d+ min\./);
+  // No checklist history yet, so no readiness verdict.
+  await expect(page.getByTestId("readiness")).toHaveCount(0);
+
+  await card.getByRole("button", { name: "Start session" }).click();
+  await expect(page).toHaveURL(/\/train\/$/);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("tenaday.train.v1")!).draft.day)).toBe(0);
+  await page.goto("/");
+  await expect(card).toContainText(/Full Body A in progress: 0 of \d+ sets done\./);
+  await card.getByRole("link", { name: "Continue session" }).click();
+  await expect(page).toHaveURL(/\/train\/$/);
+});
+
+test("today: a rest day names the next lift", async ({ page }) => {
+  await page.clock.setFixedTime(THU);
+  await trainFor(page, "fatloss");
+  await page.goto("/");
+  await expect(page.getByTestId("train-card")).toContainText("Rest day. Next lift: Full Body A.");
+});
+
+test("today: the readiness note follows the last week of sleep", async ({ page }) => {
+  await page.clock.setFixedTime(WED_LUNCH);
+  await trainFor(page, "fatloss");
+  const seed = (masks: number[]) =>
+    page.evaluate((ms) => {
+      const days: Record<string, { m: number; t: number }> = {};
+      ms.forEach((m, i) => (days[`2026-12-${String(15 - i).padStart(2, "0")}`] = { m, t: 1 }));
+      localStorage.setItem("tenaday.v1", JSON.stringify({ wake: "07:00", bed: "23:00", st: 1, days }));
+    }, masks);
+  const all = 255; // protocols 1 to 8
+  const noSleep = 127; // 1 to 7
+  await seed([all, all, all, all, noSleep, all, all]);
+  await page.goto("/");
+  await expect(page.getByTestId("readiness")).toContainText("Ready to progress. 6 of the last 7 nights with Sleep dark ticked");
+
+  await seed([noSleep, noSleep, noSleep, all, all, all, all]);
+  await page.reload();
+  await expect(page.getByTestId("readiness")).toContainText("Hold loads today. The last three nights missed Sleep dark");
+});
+
+test("today: the food card shows the day and opens the sheet for this meal", async ({ page }) => {
+  await page.clock.setFixedTime(WED_LUNCH);
+  await setUpExample(page);
+  await page.goto("/");
+  const card = page.getByTestId("food-card");
+  await expect(card).toContainText("0 of 2,090\u00a0kcal · protein 0 of 202\u00a0g. No walk yet.");
+
+  await card.getByRole("link", { name: "Log lunch" }).click();
+  const sheet = page.getByRole("dialog", { name: "Add a meal" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole("radio", { name: "Lunch" })).toBeChecked();
+  await expect(page).toHaveURL(/\/eat\/$/);
+  await sheet.getByLabel("Calories").fill("640");
+  await sheet.getByLabel("Protein g").fill("58");
+  await sheet.getByRole("button", { name: "Add to lunch" }).click();
+  await expect(sheet).toBeHidden();
+
+  await page.goto("/");
+  await expect(card).toContainText("640 of 2,090\u00a0kcal · protein 58 of 202\u00a0g");
+});
+
+test("today: the habits food card has no numbers", async ({ page }) => {
+  await trainFor(page, "fatloss");
+  await aboutYou(page);
+  await answer(page, "Yes");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Start the plan" }).click();
+  await page.getByRole("checkbox", { name: "Protein at lunch" }).check();
+  await page.goto("/");
+  const card = page.getByTestId("food-card");
+  await expect(card).toContainText("Protein at 1 of 3 meals. No walk yet.");
+  await expect(card).not.toContainText(/kcal|\d+ g\b/);
+  await expect(card.getByRole("link", { name: "Open Eat" })).toHaveAttribute("href", "/eat/");
+});

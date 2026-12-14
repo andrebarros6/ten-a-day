@@ -11,6 +11,7 @@ import { shareText, shareUrl } from "@/lib/share";
 import { APP_URL } from "@/lib/site";
 import { isNow, windows } from "@/lib/time";
 import { ensureReferral, setTime, tick, useTenADay } from "./store";
+import { FoodCard, TrainCard } from "./today-cards";
 import { Button } from "./ui/button";
 
 export function TimeInputs() {
@@ -122,6 +123,7 @@ export function DayList() {
         const n = p.number;
         const done = isDone(mask, n);
         const showNow = !!now && !done && isNow(wins[n], state.wake, state.bed, now);
+        const line = <p className="text-body-sm text-muted">{p.todayLine}</p>;
         return (
           <li key={n} className={done ? "is-done" : undefined}>
             <input type="checkbox" id={"chk-" + n} checked={done} onChange={(e) => tick(n, e.target.checked)} />
@@ -132,7 +134,13 @@ export function DayList() {
                 {showNow && <span className="chip-now">{m.today.now}</span>}
               </div>
               <label htmlFor={"chk-" + n}>{p.name}</label>
-              <p className="text-body-sm text-muted">{p.todayLine}</p>
+              {n === 3 ? (
+                <TrainCard fallback={line} />
+              ) : n === 9 ? (
+                <FoodCard fallback={line} />
+              ) : (
+                line
+              )}
               <Link href={"/protocol/" + p.slug + "/"} className="text-sm">
                 {t(m.today.more, { n })}
               </Link>

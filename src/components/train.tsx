@@ -19,16 +19,14 @@ import {
 import {
   nextDay,
   readiness,
-  setsFor,
   suggest,
   type Draft,
   type DraftRow,
   type Readiness,
   type SessionLog,
-  type Suggestion,
 } from "@/lib/train/log";
 import { useTenADay } from "./store";
-import { finishDraft, saveSetup, setDraft, swap, useTraining } from "./train-store";
+import { finishDraft, saveSetup, rowsFor, setDraft, startDraft, swap, useTraining } from "./train-store";
 import { Button } from "./ui/button";
 
 const T = m.train;
@@ -318,21 +316,6 @@ const recentToast = () => (Date.now() - lastToast.at < 1500 ? lastToast.msg : ""
 function useReadiness(): Readiness {
   const { state, now } = useTenADay();
   return now ? readiness(state, now) : "green";
-}
-
-function startDraft(plan: Plan, days: Day[], day: number, sessions: SessionLog[], r: Readiness) {
-  const rows: Draft["rows"] = {};
-  for (const it of days[day].items) rows[it.name] = rowsFor(it, suggest(it, sessions, plan.setup.units, r, plan.kit), r);
-  setDraft({ day, started: Date.now(), rows });
-}
-
-function rowsFor(it: Item, s: Suggestion, r: Readiness): DraftRow[] {
-  return Array.from({ length: setsFor(it, r) }, (_, i) => ({
-    load: s.load ? fmt(s.load) : "",
-    reps: s.why === "up" || !s.last?.[i] ? it.reps : s.last[i].reps,
-    rir: null,
-    done: false,
-  }));
 }
 
 function PlanView({ plan, days, sessions, onEdit }: { plan: Plan; days: Day[]; sessions: SessionLog[]; onEdit: () => void }) {

@@ -180,6 +180,7 @@ test("workouts: build a plan, log a session, and tick Train early", async ({ pag
 
   await page.goto("/");
   await expect(page.locator("#chk-3")).toBeChecked();
+  await expect(page.getByTestId("train-card")).toContainText("Full Body A logged today: 2 sets.");
 });
 
 test("protocols list shows today's done markers", async ({ page }) => {

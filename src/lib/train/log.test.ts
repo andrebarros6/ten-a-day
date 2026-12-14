@@ -3,7 +3,7 @@ import { dayKey } from "../day";
 import { setDone } from "../score";
 import { DEFAULT_STATE, type State } from "../types";
 import { generate } from "./engine";
-import { addSession, EMPTY_TRAIN, finish, nextDay, parseTrain, readiness, setsFor, suggest, type SessionLog } from "./log";
+import { addSession, EMPTY_TRAIN, finish, nextDay, parseTrain, readiness, readinessOf, setsFor, suggest, type SessionLog } from "./log";
 
 const plan = generate({ goal: "hypertrophy", level: "intermediate", days: 3, minutes: 60, equipment: "gym", sex: "male", units: "kg" });
 const bench = plan.days.flatMap((d) => d.items).find((i) => i.name === "Bench Press")!;
@@ -84,6 +84,15 @@ describe("readiness", () => {
   it("is amber when the week averages under 5", () => {
     expect(readiness(withTicks(Array(7).fill([1, 8])), now)).toBe("amber");
     expect(dayKey(now)).toBe("2026-12-10");
+  });
+
+  it("explains itself for the Today note", () => {
+    expect(readinessOf(DEFAULT_STATE, now)).toEqual({ r: "green", judged: false, nights: 0, reason: null });
+    const good = [1, 2, 3, 4, 5, 6, 8];
+    expect(readinessOf(withTicks([...Array(6).fill(good), [1, 2, 3, 4, 5, 6]]), now)).toEqual({ r: "green", judged: true, nights: 6, reason: null });
+    const noSleep = [1, 2, 3, 4, 5, 6, 7];
+    expect(readinessOf(withTicks([noSleep, noSleep, noSleep, good]), now)).toMatchObject({ r: "amber", nights: 1, reason: "nights" });
+    expect(readinessOf(withTicks(Array(7).fill([1, 8])), now)).toMatchObject({ r: "amber", nights: 7, reason: "week" });
   });
 
   it("cuts one set when amber", () => {

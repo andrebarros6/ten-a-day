@@ -65,7 +65,31 @@
     "scoreMore": "{n} more and today counts toward your streak.",
     "weekLabel": "Last 7 days",
     "weekAria": "Protocols completed on each of the last seven days",
-    "saved": "Your ticks are saved on this device."
+    "saved": "Your ticks are saved on this device.",
+    "ready": {
+      "go": "Ready to progress.",
+      "goWhy": "{n} of the last 7 nights with Sleep dark ticked, so loads go up when you reach the top of your reps.",
+      "hold": "Hold loads today.",
+      "holdNights": "The last three nights missed Sleep dark, so today keeps loads and does one set fewer.",
+      "holdWeek": "Your checklist averaged under 5 of 10 this week, so today keeps loads and does one set fewer."
+    },
+    "train": {
+      "summary": "{list}. About {n} min.",
+      "start": "Start session",
+      "going": "{name} in progress: {done} of {total} sets done.",
+      "continue": "Continue session",
+      "done": "{name} logged today: {n} sets.",
+      "rest": "Rest day. Next lift: {name}.",
+      "week": "See your week"
+    },
+    "food": {
+      "numbers": "{eaten} of {kcal} kcal · protein {p} of {target} g",
+      "log": "Log {meal}",
+      "habits": "Protein at {n} of 3 meals.",
+      "walked": "Walk done.",
+      "noWalk": "No walk yet.",
+      "open": "Open Eat"
+    }
   },
   "share": {
     "label": "Share today",

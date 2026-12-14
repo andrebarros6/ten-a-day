@@ -92,11 +92,27 @@ export const roundLoad = (x: number) => Math.round(x * 2) / 2;
  * the checklist is in use, so a new user is not marked down for empty days.
  */
 export function readiness(state: State, now: Date): Readiness {
+  return readinessOf(state, now).r;
+}
+
+export type ReadinessWhy = {
+  r: Readiness;
+  /** False while the past week is empty: nothing to judge yet. */
+  judged: boolean;
+  /** Nights out of the last 7 with "Sleep dark" ticked. */
+  nights: number;
+  /** What made it amber: three bad nights in a row, or a low week. */
+  reason: "nights" | "week" | null;
+};
+
+export function readinessOf(state: State, now: Date): ReadinessWhy {
   const counts = [1, 2, 3, 4, 5, 6, 7].map((i) => maskOf(state, dayKey(now, i)));
-  if (counts.every((m) => m === 0)) return "green";
+  const nights = counts.filter((m) => isDone(m, 8)).length;
+  if (counts.every((m) => m === 0)) return { r: "green", judged: false, nights, reason: null };
   const badNights = counts.slice(0, 3).every((m) => !isDone(m, 8));
   const avg = counts.reduce((a, m) => a + bits(m), 0) / 7;
-  return badNights || avg < 5 ? "amber" : "green";
+  const reason = badNights ? "nights" : avg < 5 ? "week" : null;
+  return { r: reason ? "amber" : "green", judged: true, nights, reason };
 }
 
 /** Sets after readiness: amber cuts one set per exercise. */

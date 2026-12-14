@@ -2,8 +2,22 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import { dayKey } from "@/lib/day";
-import { generate, withSwaps, type Day, type Plan, type Setup } from "@/lib/train/engine";
-import { addSession, EMPTY_TRAIN, finish, parseTrain, TRAIN_KEY, type Draft, type Readiness, type TrainState } from "@/lib/train/log";
+import { generate, withSwaps, type Day, type Item, type Plan, type Setup } from "@/lib/train/engine";
+import {
+  addSession,
+  EMPTY_TRAIN,
+  finish,
+  parseTrain,
+  setsFor,
+  suggest,
+  TRAIN_KEY,
+  type Draft,
+  type DraftRow,
+  type Readiness,
+  type SessionLog,
+  type Suggestion,
+  type TrainState,
+} from "@/lib/train/log";
 import { tick } from "./store";
 
 /* Training state, kept apart from the checklist under its own localStorage key so that
@@ -69,6 +83,22 @@ export function swap(from: string, to: string) {
 
 export function setDraft(draft: Draft | null) {
   commit({ ...snap.train, draft });
+}
+
+/** Start a session: every row pre-filled with the suggested load and reps. */
+export function startDraft(plan: Plan, days: Day[], day: number, sessions: SessionLog[], r: Readiness) {
+  const rows: Draft["rows"] = {};
+  for (const it of days[day].items) rows[it.name] = rowsFor(it, suggest(it, sessions, plan.setup.units, r, plan.kit), r);
+  setDraft({ day, started: Date.now(), rows });
+}
+
+export function rowsFor(it: Item, s: Suggestion, r: Readiness): DraftRow[] {
+  return Array.from({ length: setsFor(it, r) }, (_, i) => ({
+    load: s.load ? String(Math.round(s.load * 100) / 100) : "",
+    reps: s.why === "up" || !s.last?.[i] ? it.reps : s.last[i].reps,
+    rir: null,
+    done: false,
+  }));
 }
 
 /** Save the session in progress. Returns false when no set was marked done. */
