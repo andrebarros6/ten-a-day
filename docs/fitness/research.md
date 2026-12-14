@@ -303,9 +303,55 @@ The research supports one shared engine with goal presets, not five separate app
 - Should the app support a secondary goal from day one, or one goal only in v1?
 - Should Uberman and the new app share one account and data store, or stay separate apps that sync?
 
+## Nutrition gaps (added and approved 14 December 2026)
+
+Three details the PRD needs that the sections above did not source. Figures marked **verified** were checked against the source text on 14 December 2026; figures marked **unverified** come from search summaries only, because the source page could not be opened, and must not be built on until checked.
+
+### Activity factor: from resting energy to maintenance
+
+- **The sourced scale.** The FAO/WHO/UNU expert report defines the physical activity level as PAL = TEE/BMR over 24 hours and gives three lifestyle bands: sedentary or light 1.40 to 1.69, active or moderately active 1.70 to 1.99, vigorous 2.00 to 2.40. Values above 2.40 "are difficult to maintain over a long period of time" ([FAO/WHO/UNU, Human energy requirements, ch. 5](https://www.fao.org/4/y5686e/y5686e07.htm), Table 5.3, **verified**).
+- **The common calculator scale** (1.2 sedentary, 1.375, 1.55, 1.725, 1.9) is repeated by many calculators, but no primary source was found. It is usually credited to an exercise physiology textbook (McArdle, Katch and Katch), which could not be checked (**unverified**). Its 1.2 "sedentary" sits below the lowest level FAO describes as sustainable for free-living adults (1.40).
+- **Individual error.** The research above already notes this step is often off by 10 to 20%. A figure of about ±0.3 PAL units for one person appeared in a search summary but is not on the FAO page (**unverified**).
+
+**Rule (approved; the cut-offs are a guess based on the FAO bands):** set the level from training days and daily steps, never above 2.0 in v1. The 2-week recalibration corrects the starting guess from the real weight trend.
+
+| Level | Training days a week | Typical daily steps | PAL |
+| --- | --- | --- | --- |
+| Low | 0 to 2 | under 5,000 | 1.40 |
+| Light | 2 to 3 | 5,000 to 7,500 | 1.55 |
+| Active | 3 to 5 | 7,500 to 10,000 | 1.70 |
+| Very active | 5 or more | over 10,000 | 1.85 |
+
+When days and steps point to different levels, take the lower one. A wrong guess in either direction is caught by recalibration, and the guardrails (never below resting energy, never more than 1% a week) still apply.
+
+### Waist-based body fat estimate (for "I don't know")
+
+- **Relative fat mass (RFM):** body fat % = 64 − 20 × (height ÷ waist) + 12 × sex, with sex = 0 for men and 1 for women, height and waist in the same unit ([Woolcott and Bergman 2018, Sci Rep 8:10980](https://pmc.ncbi.nlm.nih.gov/articles/PMC6054651/), **verified**).
+- **How it was built:** US adults aged 20 and over from NHANES, measured by DXA. 12,581 people to build the equation (1999 to 2004) and 3,456 to test it (2005 to 2006) (**verified**).
+- **How good it is:** in the test group, adjusted R² against DXA was 0.75 for men and 0.69 for women. About 89% of men and 92% of women landed within 20% (relative) of their DXA value. It beat BMI for men and was about as good as BMI for women (**verified**).
+- **Limits stated by the authors:** less accurate in leaner people and in older people; waist measurement is not standardised and varies; tested only in US adults (**verified**).
+- **Worked example:** a 183 cm man with a 98 cm waist gets 64 − 20 × (183 ÷ 98) ≈ 26.7%, close to the 26% in the worked example above.
+
+**Implication for the app:** show the RFM result as a rough starting estimate, rounded to the nearest whole number, with the plain note that it can be about 5 points out either way. (Derived: 20% relative error at about 25% body fat is about 5 points.) Let the user replace it with a scale or DXA reading, and track the trend, not the number. The waist measurement instructions should follow the paper's methods, which still need checking.
+
+### Health check: who should not get a calorie deficit
+
+- **Calorie tracking and eating disorders.** Of 105 people from a community eating disorder clinic, 74.3% had used MyFitnessPal to track calories, and 73.1% of those said it at least somewhat contributed to their eating disorder (30.3% said "very much"). The data are retrospective and self-reported, so they cannot show cause ([Levinson, Fewell and Brosof 2017, Eat Behav 27:14–16](https://pmc.ncbi.nlm.nih.gov/articles/PMC5700836/), **verified**). Other studies found similar associations in college students and men, and one month of tracking did not raise risk in low-risk women (search summaries only, **unverified**).
+- **SCOFF screening questionnaire.** Five yes/no questions, widely used. A meta-analysis reported pooled sensitivity of about 0.86 and specificity of about 0.83, but its authors said the evidence is not enough to use it for screening in primary care and community settings, and community studies found much lower sensitivity (about 54%) (all **unverified**: the review and the original BMJ paper could not be opened). Not used in v1.
+- **PAR-Q+ (exercise readiness).** Its form says the whole questionnaire must be used with no changes (from the form, **unverified** here). The app can link to it but should not copy or shorten it.
+
+**Health check (approved):** four direct yes/no questions, not a diagnostic screen. They are asked before any calorie target is shown and stored only on the device.
+
+1. Are you under 18?
+2. Are you pregnant or breastfeeding?
+3. Have you ever had an eating disorder, or been treated for one?
+4. Do you have a medical condition, or take medication, that affects your weight, heart or blood sugar?
+
+Any yes, or "prefer not to say": no calorie deficit, maintenance targets only, and a short note to check with a professional first. Training stays available. A yes to question 3 also hides every calorie and macro number: the Eat tab shows only the protein-and-plants habit and the note (owner's decision, 14 December 2026, following the MyFitnessPal finding above).
+
 ## Sources
 
-All pages opened 8 December 2026.
+All pages opened 8 December 2026, except the "Nutrition gaps" sources, opened 14 December 2026.
 
 - [Uberman app](https://uberman.barrosbuilds.com/)
 - Pelland et al. 2024, weekly volume and frequency dose-response, [SportRxiv preprint](https://sportrxiv.org/index.php/server/preprint/download/460/967/908) (not peer reviewed)
@@ -336,3 +382,6 @@ All pages opened 8 December 2026.
 - Siedler et al. 2023, accuracy of impedance devices, [Br J Nutr](https://pmc.ncbi.nlm.nih.gov/articles/PMC10404482)
 - Nedeltcheva et al. 2010, sleep and dieting, [Ann Intern Med](https://pmc.ncbi.nlm.nih.gov/articles/PMC2951287)
 - Lamon et al. 2021, sleep deprivation and muscle protein synthesis, [Physiol Rep](https://pmc.ncbi.nlm.nih.gov/articles/PMC7785053)
+- FAO/WHO/UNU, Human energy requirements, chapter 5 (adults), [FAO](https://www.fao.org/4/y5686e/y5686e07.htm)
+- Woolcott and Bergman 2018, relative fat mass, [Sci Rep](https://pmc.ncbi.nlm.nih.gov/articles/PMC6054651/)
+- Levinson, Fewell and Brosof 2017, MyFitnessPal use in eating disorders, [Eat Behav](https://pmc.ncbi.nlm.nih.gov/articles/PMC5700836/)

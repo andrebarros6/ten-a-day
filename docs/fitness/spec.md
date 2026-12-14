@@ -81,7 +81,7 @@ The goal preset sets the numbers; the structure is shared. Defaults below take t
 
 **Readiness from Uberman.** Three or more nights in a row with the sleep protocol unticked, or a 7-day score under 5: hold loads, cut 1 set per exercise, and slow the pace to 0.5% a week until it recovers.
 
-**Guardrails.** Loss capped at 1% a week and gain at 0.5%; calories never below resting energy; strength down 3 sessions in a row raises a flag; any health-check yes turns off deficits and shows a see-a-professional note.
+**Guardrails.** Loss capped at 1% a week and gain at 0.5%; calories never below resting energy; strength down 3 sessions in a row raises a flag; any health-check yes (or "prefer not to say") turns off deficits and shows a see-a-professional note; a yes to the eating disorder question also hides all calorie and macro numbers. Activity levels, the waist estimate and the four health-check questions are in research.md, "Nutrition gaps".
 
 ## Data model
 

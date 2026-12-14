@@ -86,7 +86,7 @@ This line opens onboarding and the About page. Keep it word for word.
 - Loss is capped at 1% of body weight a week and gain at 0.5%.
 - Calories never go below resting energy.
 - Strength down 3 sessions in a row raises a flag suggesting a smaller deficit or more sleep.
-- Any yes in the health check turns off deficits and shows a note to see a professional.
+- Any yes in the health check, or "prefer not to say", turns off deficits and shows a note to see a professional. A yes to the eating disorder question also hides all calorie and macro numbers; the Eat tab shows only the protein-and-plants habit.
 
 ## Data
 
@@ -102,7 +102,7 @@ This line opens onboarding and the About page. Keep it word for word.
 1. Closed 14 December 2026: the docs and tests use a made-up worked example (92 kg man, 26% to 16% body fat), not the owner's numbers.
 2. Closed 14 December 2026: one goal only in v1. A secondary goal can be added later; it would change training only, never calories.
 3. Closed 14 December 2026: the default numbers per goal (the middle of each research range, in the spec's "Engine rules" table) are approved. The app says on the Eat screen that they are practical defaults from the middle of the research ranges, not exact figures.
-4. Open: three nutrition details need sourced research before they are built: activity factor levels from training days and steps, the waist-based body fat estimate, and the wording of the health check.
+4. Closed 14 December 2026: activity levels, the waist-based body fat estimate and the health check are researched and approved in [research.md](research.md), "Nutrition gaps".
 
 ## Acceptance checks
 
@@ -113,7 +113,8 @@ This line opens onboarding and the About page. Keep it word for word.
 - Logging every set at the top of the rep range at target RIR raises the next session's suggested load by one step.
 - A 2-week weight trend 30% slower than planned changes calories by no more than 150 kcal.
 - Three unticked sleep nights in a row show reduced sets and a slower pace on the next plan.
-- Any health-check yes turns off the deficit and shows the professional note.
+- Any health-check yes, or "prefer not to say", turns off the deficit and shows the professional note.
+- A yes to the eating disorder question shows no calorie or macro numbers anywhere.
 - Logging a workout ticks "Train early" in Uberman for that day.
 - All fitness data stays on the device: no network requests carry it, and deleting data on the Privacy page removes `tenaday.train.v1`, `tenaday.food.v1` and `tenaday.body.v1`.
 - No horizontal scroll at 360 px; all text readable in both themes.
