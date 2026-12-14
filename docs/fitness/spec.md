@@ -117,7 +117,7 @@ The new tabs reuse Uberman's tokens and type exactly, taken from its source (`sr
 | bg, surface, line | #f2f5fb, #ffffff, #d2dae9 | #0a1226, #111c36, #24345a | Page, cards, rules |
 | dawn to night rail | #f0a24f, #86c3e8, #d4728a, #2a2e6e | same, night #4a50b0 | Today's time rail |
 
-Type: Bricolage Grotesque for headings and row titles, IBM Plex Sans for body, IBM Plex Mono for labels and numbers. One narrow column (780 px max), the four-section bar (Today, Train, Eat, Learn) decided on 14 December 2026 (see `/spec.md`), 6 px card corners, no shadows. New patterns: macro bars (protein in done-blue, fat and carbs in muted ink), a body fat path chart with the target as a dashed line, and set rows with a big reps stepper for one-handed logging in the gym.
+Type: Bricolage Grotesque for headings and row titles, IBM Plex Sans for body, IBM Plex Mono for labels and numbers. One narrow column (780 px max), the four-section bar (Today, Train, Eat, Protocols) decided on 14 December 2026 (see `/spec.md`), 6 px card corners, no shadows. New patterns: macro bars (protein in done-blue, fat and carbs in muted ink), a body fat path chart with the target as a dashed line, and set rows with a big reps stepper for one-handed logging in the gym.
 
 ## Assumptions and open questions
 
