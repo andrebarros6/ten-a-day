@@ -123,8 +123,8 @@ export function FoodCard({ fallback }: { fallback: React.ReactNode }) {
   const base = useMemo(() => (body.profile && tr.setup ? targets(toPlanInput(body.profile, tr.setup)) : null), [body.profile, tr.setup]);
   // A 2-week check that falls due runs from Today as well as from Eat.
   useEffect(() => {
-    if (base && today && !base.outcome.maintenanceOnly) checkIfDue(base);
-  }, [base, today]);
+    if (base && today && tr.setup && !base.outcome.maintenanceOnly) checkIfDue(base, tr.setup.goal);
+  }, [base, today, tr.setup]);
   if (!now || !today || !base || !tr.ready || !body.ready || !food.ready) return fallback;
   const plan = calibrated(base, base.outcome.maintenanceOnly ? null : body.cal, today);
   const day = dayOf(food, today);

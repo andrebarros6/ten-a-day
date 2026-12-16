@@ -3,9 +3,15 @@
    150 kcal a step. After 8 weeks in a deficit, offer a 1 or 2 week diet break at maintenance.
 
    Calories are kept as a correction (`delta`) on top of the formula, so a change of goal or
-   training days in Train keeps what the weigh-ins taught about this person's maintenance. */
+   training days in Train keeps what the weigh-ins taught about this person's maintenance.
 
-import { FAT_SHARE, KCAL_PER_KG, roundKcal, type Targets } from "./plan";
+   Weight alone misreads muscle gain as stalled fat loss, so on a fat goal body composition
+   counts too (decided 16 December 2026). With 3 or more weigh-ins a week that include body fat
+   or waist, fat mass decides a deficit's change. With fewer, home body fat readings are too
+   noisy to steer calories, so body fat or waist can only stop a cut, never cause one. */
+
+import type { Sex } from "../train/engine";
+import { FAT_SHARE, KCAL_PER_KG, rfm, roundKcal, type Targets } from "./plan";
 
 export const CHECK_DAYS = 14;
 export const MAX_STEP = 150;
@@ -16,10 +22,16 @@ export const MIN_GAP_KG = 0.1;
 export const BREAK_AFTER_DAYS = 56;
 export const KEEP_WEIGHTS_DAYS = 400;
 export const KEEP_CHECKS = 26;
+/** Readings a week for the averages to steer calories by fat mass. */
+export const RICH = 3;
+/** Drops that count as real between weekly averages: a home scale's body fat swings 2 to 4 points with water. */
+export const BF_NOISE = 0.015;
+export const WAIST_NOISE_CM = 1;
 
-export type Weigh = { kg: number; waistCm: number | null };
+export type Weigh = { kg: number; waistCm: number | null; bf: number | null };
 
-export type Outcome = "onTrack" | "above" | "below" | "few";
+/** "held": weight said cut, but body fat or waist fell, so calories stay. */
+export type Outcome = "onTrack" | "above" | "below" | "few" | "held";
 
 export type Check = {
   date: string;
@@ -38,6 +50,16 @@ export type Check = {
   change: number;
   /** The change was held back by the resting-energy floor. */
   floored: boolean;
+  /** What decided: the weight trend, or fat mass (weight x body fat). */
+  by: "weight" | "fat";
+  /** Weekly averages of body fat (share) and waist (cm), when logged in both weeks. */
+  bfA: number | null;
+  bfB: number | null;
+  waistA: number | null;
+  waistB: number | null;
+  /** Fat mass of each week in kg, when fat mass decided. */
+  fatA: number | null;
+  fatB: number | null;
   breakOffer: boolean;
   seen: boolean;
 };
@@ -84,18 +106,28 @@ export function deficitDays(c: Calibration, today: string): number {
 }
 
 /** Average of the weigh-ins from `from` for `days` days, or null when there are none. */
-export function average(weights: Record<string, Weigh>, from: string, days: number): { avg: number | null; n: number } {
+export function average(weights: Record<string, Weigh>, from: string, days: number, pick: (w: Weigh) => number | null = (w) => w.kg): { avg: number | null; n: number } {
   let sum = 0;
   let n = 0;
   for (let i = 0; i < days; i++) {
     const w = weights[addDays(from, i)];
-    if (w) {
-      sum += w.kg;
+    const v = w ? pick(w) : null;
+    if (v != null) {
+      sum += v;
       n++;
     }
   }
   return { avg: n ? sum / n : null, n };
 }
+
+type Week = { kg: { avg: number | null; n: number }; bf: { avg: number | null; n: number }; waist: { avg: number | null; n: number } };
+
+function week(weights: Record<string, Weigh>, from: string): Week {
+  return { kg: average(weights, from, 7), bf: average(weights, from, 7, (w) => w.bf), waist: average(weights, from, 7, (w) => w.waistCm) };
+}
+
+/** Who is being checked: height and sex turn a waist into body fat; a fat goal lets composition count. */
+export type Person = { heightCm: number; sex: Sex; fatGoal: boolean };
 
 /* ---------- targets ---------- */
 
@@ -121,44 +153,75 @@ export function calibrated(base: Targets, c: Calibration | null, today: string):
  * Run the 2-week check on `today`: week A is the 14th to 8th day before, week B the 7 days
  * before today. Returns the check and the new correction.
  */
-export function runCheck(base: Targets, c: Calibration, weights: Record<string, Weigh>, today: string): { check: Check; delta: number } {
+export function runCheck(base: Targets, c: Calibration, weights: Record<string, Weigh>, today: string, who: Person): { check: Check; delta: number } {
   const from = addDays(today, -CHECK_DAYS);
-  const a = average(weights, from, 7);
-  const b = average(weights, addDays(from, 7), 7);
+  const A = week(weights, from);
+  const B = week(weights, addDays(from, 7));
   const planned = plannedKgWeek(base);
   const kcalNow = calibrated(base, c, today).kcal;
   const breakOffer = planned < 0 && deficitDays(c, today) >= BREAK_AFTER_DAYS;
-  const done = (o: Partial<Check> & { outcome: Outcome }, delta = c.delta) => ({
+  const both = (x: keyof Omit<Week, "kg">) => A[x].avg != null && B[x].avg != null;
+  const comp = {
+    bfA: both("bf") ? A.bf.avg : null,
+    bfB: both("bf") ? B.bf.avg : null,
+    waistA: both("waist") ? A.waist.avg : null,
+    waistB: both("waist") ? B.waist.avg : null,
+  };
+  const done = (o: Partial<Check> & { outcome: Outcome }, delta = c.delta): { check: Check; delta: number } => ({
     check: {
       date: today,
-      avgA: a.avg,
-      avgB: b.avg,
-      n: a.n + b.n,
+      avgA: A.kg.avg,
+      avgB: B.kg.avg,
+      n: A.kg.n + B.kg.n,
       planned,
       actual: null,
       kcal: kcalNow,
       change: 0,
       floored: false,
+      by: "weight",
+      ...comp,
+      fatA: null,
+      fatB: null,
       breakOffer,
       seen: false,
       ...o,
     },
     delta,
   });
+  const step = (gap: number, extra: Partial<Check> & { actual: number }) => {
+    if (Math.abs(gap) <= Math.max(TOLERANCE * Math.abs(planned), MIN_GAP_KG)) return done({ outcome: "onTrack", ...extra });
+    // Running above plan (gap > 0) means eating less: the gap in kg a week, as kcal a day.
+    const wanted = Math.max(-MAX_STEP, Math.min(MAX_STEP, roundKcal((-gap * KCAL_PER_KG) / 7)));
+    const kcal = Math.max(base.resting, kcalNow + wanted);
+    const change = kcal - kcalNow;
+    return done({ outcome: gap > 0 ? "above" : "below", kcal, change, floored: change !== wanted, ...extra }, c.delta + change);
+  };
 
-  if (a.avg == null || b.avg == null) return done({ outcome: "few" });
-  const actual = b.avg - a.avg;
-  const gap = actual - planned;
-  if (Math.abs(gap) <= Math.max(TOLERANCE * Math.abs(planned), MIN_GAP_KG)) return done({ outcome: "onTrack", actual });
+  const kgA = A.kg.avg;
+  const kgB = B.kg.avg;
+  if (kgA == null || kgB == null) return done({ outcome: "few" });
+  const actual = kgB - kgA;
 
-  // Weight above plan (gap > 0) means eating less: the gap in kg a week, as kcal a day.
-  const wanted = Math.max(-MAX_STEP, Math.min(MAX_STEP, roundKcal((-gap * KCAL_PER_KG) / 7)));
-  const kcal = Math.max(base.resting, kcalNow + wanted);
-  const change = kcal - kcalNow;
-  return done(
-    { outcome: gap > 0 ? "above" : "below", actual, kcal, change, floored: change !== wanted },
-    c.delta + change,
-  );
+  // In a deficit with plenty of readings, fat mass decides: the plan is fat lost, with muscle kept.
+  if (who.fatGoal && planned < 0) {
+    const bfOf = (w: Week) =>
+      w.bf.n >= RICH ? w.bf.avg : w.waist.n >= RICH && w.waist.avg != null ? rfm(who.heightCm, w.waist.avg, who.sex) : null;
+    const bA = bfOf(A);
+    const bB = bfOf(B);
+    if (A.kg.n >= RICH && B.kg.n >= RICH && bA != null && bB != null) {
+      const fatA = kgA * bA;
+      const fatB = kgB * bB;
+      return step(fatB - fatA - planned, { actual, by: "fat", fatA, fatB });
+    }
+  }
+
+  const r = step(actual - planned, { actual });
+  // Too few readings to steer by fat, but enough to stop a cut: body fat or waist fell beyond noise.
+  const leaner =
+    (comp.bfA != null && comp.bfB != null && comp.bfA - comp.bfB >= BF_NOISE) ||
+    (comp.waistA != null && comp.waistB != null && comp.waistA - comp.waistB >= WAIST_NOISE_CM);
+  if (who.fatGoal && r.check.outcome === "above" && leaner) return done({ outcome: "held", actual });
+  return r;
 }
 
 /** Apply a due check: the new correction, the check kept, the next window opened. */

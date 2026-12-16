@@ -12,6 +12,8 @@ export const MAX_LOSS = 0.01;
 export const MAX_GAIN = 0.005;
 export const PACES = [0.005, 0.0075, 0.01] as const;
 export const DEFAULT_PACE = 0.0075;
+/** "Keep my weight": fat loss at maintenance, losing fat while building muscle (recomposition). */
+export const RECOMP = 0;
 
 export type StepBand = "under5k" | "5to7k" | "7to10k" | "over10k";
 export const STEP_BANDS: StepBand[] = ["under5k", "5to7k", "7to10k", "over10k"];
@@ -158,7 +160,7 @@ export function targets(i: PlanInput): Targets {
         rate = MAX_LOSS;
         capped.push("loss");
       }
-      adjust = -dailyKcalFor(i.weightKg, rate);
+      adjust = rate > 0 ? -dailyKcalFor(i.weightKg, rate) : 0; // RECOMP: maintenance
     } else if (i.goal === "hypertrophy" || i.goal === "strength") {
       adjust = maintenance * (i.goal === "strength" ? 0.05 : SURPLUS[i.level]);
       const most = dailyKcalFor(i.weightKg, MAX_GAIN);

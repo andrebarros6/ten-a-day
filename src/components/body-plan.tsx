@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dayKey } from "@/lib/day";
 import { m, t } from "@/lib/labels";
-import { healthOutcome, paceOptions, roundG, roundKcal, STEP_BANDS, targets, targetWeight, type Answer, type StepBand, type Targets } from "@/lib/body/plan";
+import { healthOutcome, paceOptions, RECOMP, roundG, roundKcal, STEP_BANDS, targets, targetWeight, type Answer, type StepBand, type Targets } from "@/lib/body/plan";
 import {
   bodyFatOf,
   defaultTarget,
@@ -56,8 +56,8 @@ export function BodyView() {
   const base = useMemo(() => (body.profile && tr.setup ? targets(toPlanInput(body.profile, tr.setup)) : null), [body.profile, tr.setup]);
   // The 2-week check runs when the plan is shown on or after its day.
   useEffect(() => {
-    if (base && today && !base.outcome.maintenanceOnly) checkIfDue(base);
-  }, [base, today]);
+    if (base && today && tr.setup && !base.outcome.maintenanceOnly) checkIfDue(base, tr.setup.goal);
+  }, [base, today, tr.setup]);
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
   useEffect(() => {
@@ -110,7 +110,7 @@ export function BodyView() {
           </>
         )
       }
-      weigh={cal && <WeighIn weights={body.weights} cal={cal} units={units} today={today} />}
+      weigh={cal && <WeighIn weights={body.weights} cal={cal} units={units} today={today} scale={body.profile.source === "scale"} />}
     >
       <details className="border-y border-line py-3">
         <summary className="cursor-pointer font-display text-xl font-bold">{m.body.eat.plan}</summary>
@@ -613,7 +613,8 @@ function Target({ f, set, u, x, goal, head }: StepProps & { u: Units; x: Measure
               +
             </button>
           </div>
-          <span className="mono text-note text-muted">{t(T.about, { kg: kgLabel(goalKg, u) })}</span>
+          {/* Keeping weight swaps fat for muscle, so the target weight is today's. */}
+          <span className="mono text-note text-muted">{t(T.about, { kg: kgLabel(goal === "fatloss" && f.pace === RECOMP ? x.weightKg : goalKg, u) })}</span>
         </div>
       </div>
       <p className="note leading-normal">{toLose > 0.05 ? t(T.toLose, { kg: kgLabel(toLose, u) }) : T.atTarget}</p>
@@ -645,8 +646,24 @@ function Target({ f, set, u, x, goal, head }: StepProps & { u: Units; x: Measure
                 </span>
               </label>
             ))}
+            <label className="relative block">
+              <input
+                type="radio"
+                name="pace"
+                className="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0"
+                checked={f.pace === RECOMP}
+                onChange={() => set({ pace: RECOMP })}
+              />
+              <span className="block min-h-11 rounded-card border border-line bg-surface px-3.5 py-2.5 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-[var(--bg)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                <span className="flex items-baseline justify-between gap-2">
+                  <b className="font-semibold">{T.recomp}</b>
+                  <span className="mono text-sm">{T.recompSide}</span>
+                </span>
+                <span className="mt-0.5 block text-note opacity-85">{T.recompSub}</span>
+              </span>
+            </label>
           </div>
-          <p className="note mt-1 leading-normal">{T.finishNote}</p>
+          <p className="note mt-1 leading-normal">{f.pace === RECOMP ? T.recompNote : T.finishNote}</p>
         </fieldset>
       )}
       {goal === "health" && toLose > 0.05 && <p className="note leading-normal">{T.healthNote}</p>}
@@ -672,7 +689,12 @@ function PlanBody({ profile, setup, plan, delta = 0 }: { profile: Profile; setup
     );
 
   const weekly = Math.abs(plan.weeklyRate * profile.weightKg);
-  const sub = [goal, target != null && bf != null ? pct(bf) + " to " + pct(target) : null, weekly > 0.05 ? t(P.perWeek, { kg: kgLabel(weekly, setup.units) }) : P.maintenance]
+  const recomp = setup.goal === "fatloss" && profile.pace === RECOMP && target != null;
+  const sub = [
+    goal,
+    target != null && bf != null ? pct(bf) + " to " + pct(target) : null,
+    recomp ? P.recomp : weekly > 0.05 ? t(P.perWeek, { kg: kgLabel(weekly, setup.units) }) : P.maintenance,
+  ]
     .filter(Boolean)
     .join(" · ");
   const kcal = roundKcal(plan.kcal);

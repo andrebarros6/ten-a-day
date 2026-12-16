@@ -33,16 +33,28 @@ const raw = (p: unknown) => JSON.stringify({ profile: p, st: 5 });
 
 describe("parseBody", () => {
   it("keeps valid weigh-ins and calibration, and drops bad ones", () => {
-    const check = { date: "2026-12-31", avgA: 92, avgB: 91.6, n: 9, planned: -0.69, actual: -0.4, outcome: "above", kcal: 1940, change: -150, floored: false, breakOffer: false, seen: false };
+    const check = {
+      date: "2026-12-31", avgA: 92, avgB: 91.6, n: 9, planned: -0.69, actual: -0.4, outcome: "above", kcal: 1940, change: -150, floored: false,
+      by: "fat", bfA: 0.26, bfB: 0.255, waistA: null, waistB: null, fatA: 23.9, fatB: 23.4, breakOffer: false, seen: false,
+    };
     const cal = { start: "2026-12-17", since: "2026-12-31", delta: -150, checks: [check, { date: "x" }, { ...check, outcome: "?" }], breakUntil: null };
-    const weights = { "2026-12-17": { kg: 92, waistCm: 98 }, "2026-12-18": { kg: 5, waistCm: null }, nope: { kg: 90 }, "2026-12-19": { kg: 91.5, waistCm: 9 } };
+    const weights = { "2026-12-17": { kg: 92, waistCm: 98, bf: 0.25 }, "2026-12-18": { kg: 5, waistCm: null }, nope: { kg: 90 }, "2026-12-19": { kg: 91.5, waistCm: 9, bf: 7 } };
     const b = parseBody(JSON.stringify({ profile, weights, cal, st: 1 }));
-    expect(b.weights).toEqual({ "2026-12-17": { kg: 92, waistCm: 98 }, "2026-12-19": { kg: 91.5, waistCm: null } });
+    expect(b.weights).toEqual({ "2026-12-17": { kg: 92, waistCm: 98, bf: 0.25 }, "2026-12-19": { kg: 91.5, waistCm: null, bf: null } });
     expect(b.cal).toEqual({ ...cal, checks: [check] });
     // Weigh-ins survive without a profile; a broken calibration starts fresh.
     expect(parseBody(JSON.stringify({ weights })).weights).toHaveProperty("2026-12-17");
     expect(parseBody(JSON.stringify({ profile, cal: { ...cal, delta: 1e9 } })).cal).toEqual(freshCalibration(profile.started));
     expect(parseBody(JSON.stringify({ profile, cal: { ...cal, breakUntil: "soon" } })).cal?.breakUntil).toBeNull();
+    // A check saved before body composition counted reads as decided by weight.
+    const { by: _by, bfA: _a, ...old } = check;
+    void _by;
+    void _a;
+    expect(parseBody(JSON.stringify({ profile, cal: { ...cal, checks: [old] } })).cal?.checks[0]).toMatchObject({ by: "weight", bfA: null, fatA: 23.9 });
+  });
+  it("accepts keep my weight as a pace", () => {
+    expect(parseBody(raw({ ...profile, pace: 0 })).profile?.pace).toBe(0);
+    expect(parseBody(raw({ ...profile, pace: 0.3 })).profile?.pace).toBe(0.0075);
   });
 
   it("round-trips a valid profile", () => {

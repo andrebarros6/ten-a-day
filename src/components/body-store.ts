@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 import { addWeigh, applyCheck, freshCalibration, isDue, markSeen, runCheck, startBreak, type Weigh } from "@/lib/body/calibrate";
 import type { Targets } from "@/lib/body/plan";
-import { BODY_KEY, EMPTY_BODY, parseBody, type BodyState, type Profile } from "@/lib/body/profile";
+import { BODY_KEY, EMPTY_BODY, parseBody, usesTarget, type BodyState, type Profile } from "@/lib/body/profile";
+import type { Goal } from "@/lib/train/engine";
 import { dayKey } from "@/lib/day";
 
 /* Body plan state under its own localStorage key. Same pattern as ./train-store. */
@@ -62,11 +63,12 @@ export function logWeigh(w: Weigh) {
 }
 
 /** Run the 2-week check when it is due. Called whenever the plan is shown. */
-export function checkIfDue(base: Targets) {
+export function checkIfDue(base: Targets, goal: Goal) {
   const { cal, weights, profile } = snap.body;
   const today = dayKey(new Date());
   if (!profile || !cal || !isDue(cal, today)) return;
-  const { check, delta } = runCheck(base, cal, weights, today);
+  const who = { heightCm: profile.heightCm, sex: profile.sex, fatGoal: usesTarget(goal) };
+  const { check, delta } = runCheck(base, cal, weights, today, who);
   commit({ cal: applyCheck(cal, check, delta) });
 }
 

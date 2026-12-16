@@ -296,10 +296,15 @@ test("weigh-in: bad numbers are marked, a good one is saved and averaged", async
   await expect(card.getByRole("alert")).toContainText("between 35 and 250 kg");
   await expect(card.getByLabel("Weight kg")).toHaveAttribute("aria-invalid", "true");
   await card.getByLabel("Weight kg").fill("92,4");
-  await card.getByLabel("Waist cm (optional)").fill("98");
+  await card.getByLabel("Waist cm").fill("98");
+  // Body fat came from a scale at setup, so each weigh-in asks for a reading.
+  await card.getByLabel("Body fat %").fill("75");
   await card.getByRole("button", { name: "Save weigh-in" }).click();
-  await expect(card).toContainText("Today: 92.4 kg, waist 98.0 cm");
-  await expect(card).toContainText("Last 7 days: 92.4 kg, from 1 weigh-in.");
+  await expect(card.getByLabel("Body fat %")).toHaveAttribute("aria-invalid", "true");
+  await card.getByLabel("Body fat %").fill("25.1");
+  await card.getByRole("button", { name: "Save weigh-in" }).click();
+  await expect(card).toContainText("Today: 92.4 kg · waist 98.0 cm · body fat 25.1%");
+  await expect(card).toContainText("Last 7 days: 92.4 kg · waist 98.0 cm · body fat 25.1%, from 1 weigh-in.");
   await page.reload();
   await expect(card).toContainText("Today: 92.4 kg");
   await card.getByRole("button", { name: "Change" }).click();
@@ -373,4 +378,40 @@ test("no weigh-ins or checks when numbers are hidden", async ({ page }) => {
   await expect(page.getByTestId("weigh-in")).toHaveCount(0);
   await expect(page.getByTestId("check")).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("tenaday.body.v1")!).cal.checks)).toEqual([]);
+});
+
+test("2-week check: a waist drop stops a cut when weight alone says eat less", async ({ page }) => {
+  await page.clock.setFixedTime(START);
+  await setUpExample(page);
+  await page.goto("/privacy/");
+  await page.evaluate(() => {
+    const b = JSON.parse(localStorage.getItem("tenaday.body.v1")!);
+    b.weights["2026-12-17"] = { kg: 92, waistCm: 100, bf: null };
+    b.weights["2026-12-24"] = { kg: 91.9, waistCm: 98.5, bf: null };
+    localStorage.setItem("tenaday.body.v1", JSON.stringify(b));
+  });
+  await page.clock.setFixedTime(at(14));
+  await page.goto("/eat/");
+  await expect(page.getByTestId("check")).toContainText(
+    "Weight alone says eat less, but your waist is down 1.5 cm: likely muscle replacing fat, so calories stay at 2,090 kcal.",
+  );
+  await expect(page.getByTestId("kcal-left")).toHaveText("2,090");
+});
+
+test("keep my weight: maintenance calories, today's weight as the target, no finish date", async ({ page }) => {
+  await trainFor(page, "fatloss");
+  await aboutYou(page);
+  await answer(page, "No");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("radio", { name: /Keep my weight/ }).check({ force: true });
+  const main = page.locator("main");
+  await expect(main).toContainText("swapping fat for muscle");
+  await expect(main).toContainText("about 92.0 kg");
+  await page.getByRole("button", { name: "See my plan" }).click();
+  await expect(main).toContainText("keep my weight");
+  await expect(main).toContainText("2,850");
+  await page.getByRole("button", { name: "Start the plan" }).click();
+  await expect(page.getByTestId("kcal-left")).toHaveText("2,850");
+  await page.reload();
+  await expect(page.getByTestId("kcal-left")).toHaveText("2,850");
 });

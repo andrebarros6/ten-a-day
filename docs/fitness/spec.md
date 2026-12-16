@@ -55,8 +55,8 @@ V1 has 8 onboarding steps and 9 main screens. The mockup covers the ones marked 
 | M4 | Exercise swap | Same movement pattern, filtered by equipment | No |
 | M5 | Eat | Calories and macro rings, meals logged, training-day vs rest-day target | Yes |
 | M6 | Progress | Body fat path to target, 7-day weight average, waist, strength trend | Yes |
-| M7 | Weekly check-in | Weight, waist, optional body fat reading, same device and time | No |
-| M8 | Recalibration | Every 2 weeks: what changed and why (new calories, diet break offer) | No |
+| M7 | Weekly check-in | Weight, waist, optional body fat reading, same device and time (built as the weigh-in on Eat) | No |
+| M8 | Recalibration | Every 2 weeks: what changed and why (new calories, diet break offer), shown on Eat | No |
 | M9 | Settings | Goal, target, equipment, days, units, delete data | No |
 
 ## Engine rules
@@ -77,7 +77,14 @@ The goal preset sets the numbers; the structure is shared. Defaults below take t
 
 **Progression.** Double progression: when every set hits the top of the rep range at the target RIR, the next session adds the smallest load step (2.5 kg barbell, 1 to 2 kg dumbbell; bodyweight moves to the next progression).
 
-**Recalibration every 2 weeks.** Compare the 7-day average weight change with the planned pace. Off by more than 25% means calories move by the gap (capped at 150 kcal a step). Every 8 to 12 weeks of deficit, offer a 1 to 2 week diet break at maintenance.
+**Recalibration every 2 weeks.** Compare the 7-day average weight change with the planned pace. Off by more than 25% means calories move by the gap (capped at 150 kcal a step, never below resting energy; gaps under 0.1 kg a week are ignored as scale noise). Every 8 to 12 weeks of deficit, offer a 1 to 2 week diet break at maintenance. The change applies automatically, with a message saying what changed and why.
+
+**Body composition in the check** (decided 16 December 2026). On a fat goal (fat loss, general health), weight alone misreads muscle gain as stalled fat loss, so body fat and waist count too:
+- With 3 or more weigh-ins a week in both weeks that include a body fat reading or a waist (waist gives an RFM estimate), the change in fat mass (weight x body fat) is compared with the planned pace instead of weight, in a deficit.
+- With fewer readings, home body fat is too noisy to steer calories (2 to 4 points with water). Body fat down 1.5 points or more, or waist down 1 cm or more, between the two weekly averages can only stop a calorie cut, never cause a change.
+- Scale users enter body fat at each weigh-in; everyone can enter a waist.
+
+**Keep my weight** (decided 16 December 2026). A fifth pace for fat loss, for recomposition: calories at maintenance, protein at 2.2 g/kg, the target is body fat only with no finish date. The check keeps weight steady and a waist or body fat drop stops a cut. The screen says it works best for people new to lifting, returning to it, or with more body fat, and is very slow for lean, trained people.
 
 **Readiness from Uberman.** Three or more nights in a row with the sleep protocol unticked, or a 7-day score under 5: hold loads, cut 1 set per exercise, and slow the pace to 0.5% a week until it recovers.
 

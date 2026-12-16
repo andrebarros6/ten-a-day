@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { average, calibrated, addDays, deficitDays, nextCheck, onBreak, type Calibration, type Check, type Weigh } from "@/lib/body/calibrate";
+import { average, calibrated, addDays, deficitDays, nextCheck, onBreak, WAIST_NOISE_CM, type Calibration, type Check, type Weigh } from "@/lib/body/calibrate";
 import { roundKcal, type Targets } from "@/lib/body/plan";
 import { lengthFrom, lengthIn, LIMITS, weightFrom, weightIn } from "@/lib/body/profile";
 import { m, t } from "@/lib/labels";
@@ -60,6 +60,20 @@ export function CheckCard({ base, cal, units, today }: { base: Targets; cal: Cal
 
 function verdict(c: Check, dir: "loss" | "gain" | "hold", kcal: string, u: Units): string {
   if (c.outcome === "few" || c.avgA == null || c.avgB == null || c.actual == null) return t(C.few, { kcal });
+  const n = n0(Math.abs(c.change));
+  if (c.by === "fat" && c.fatA != null && c.fatB != null) {
+    const fat = c.fatB - c.fatA;
+    const trend = t(C.trendFat, {
+      a: kgText(c.fatA, u),
+      b: kgText(c.fatB, u),
+      actual: rateText(fat, u),
+      planned: rateText(c.planned, u),
+      lean: rateText(c.actual - fat, u),
+    });
+    if (c.outcome === "onTrack") return trend + " " + t(C.onTrack, { kcal });
+    if (c.floored && c.change === 0) return trend + " " + t(C.floored, { kcal });
+    return trend + " " + t(c.outcome === "above" ? C.fatAbove : C.fatBelow, { n, kcal });
+  }
   const trend = t(C.trend, {
     a: kgText(c.avgA, u),
     b: kgText(c.avgB, u),
@@ -67,8 +81,18 @@ function verdict(c: Check, dir: "loss" | "gain" | "hold", kcal: string, u: Units
     planned: dir === "hold" ? C.plannedHold : rateText(c.planned, u),
   });
   if (c.outcome === "onTrack") return trend + " " + t(C.onTrack, { kcal });
+  if (c.outcome === "held") {
+    const waist = c.waistA != null && c.waistB != null && c.waistA - c.waistB >= WAIST_NOISE_CM;
+    return (
+      trend +
+      " " +
+      (waist
+        ? t(C.heldWaist, { d: lengthIn(c.waistA! - c.waistB!, u).toFixed(1) + " " + waistUnit(u), kcal })
+        : t(C.heldBf, { d: (((c.bfA ?? 0) - (c.bfB ?? 0)) * 100).toFixed(1), kcal }))
+    );
+  }
   if (c.floored && c.change === 0) return trend + " " + t(C.floored, { kcal });
-  return trend + " " + t(C[c.outcome][dir], { n: n0(Math.abs(c.change)), kcal });
+  return trend + " " + t(C[c.outcome][dir], { n, kcal });
 }
 
 export function BreakNote({ plan, cal }: { plan: Targets & { onBreak: boolean }; cal: Calibration }) {
@@ -81,28 +105,64 @@ export function BreakNote({ plan, cal }: { plan: Targets & { onBreak: boolean };
 }
 
 /** Today's weigh-in, the 7-day average and when the next check runs. */
-export function WeighIn({ weights, cal, units, today }: { weights: Record<string, Weigh>; cal: Calibration; units: Units; today: string }) {
+export function WeighIn({
+  weights,
+  cal,
+  units,
+  today,
+  scale,
+}: {
+  weights: Record<string, Weigh>;
+  cal: Calibration;
+  units: Units;
+  today: string;
+  /** Body fat comes from a scale or scan: ask for a reading at each weigh-in. */
+  scale: boolean;
+}) {
   const logged = weights[today];
   const [editing, setEditing] = useState(false);
-  const [f, setF] = useState({ kg: "", waist: "" });
+  const [f, setF] = useState({ kg: "", waist: "", bf: "" });
   const [tried, setTried] = useState(false);
-  const week = average(weights, addDays(today, -6), 7);
+  const from = addDays(today, -6);
+  const week = average(weights, from, 7);
+  const weekWaist = average(weights, from, 7, (w) => w.waistCm);
+  const weekBf = average(weights, from, 7, (w) => w.bf);
   const wu = waistUnit(units);
 
   const kg = weightFrom(parse(f.kg), units);
   const waist = f.waist.trim() === "" ? null : lengthFrom(parse(f.waist), units);
+  const bf = !scale || f.bf.trim() === "" ? null : parse(f.bf) / 100;
   const kgOk = Number.isFinite(kg) && kg >= LIMITS.weightKg[0] && kg <= LIMITS.weightKg[1];
   const waistOk = waist == null || (Number.isFinite(waist) && waist >= LIMITS.waistCm[0] && waist <= LIMITS.waistCm[1]);
+  const bfOk = bf == null || (Number.isFinite(bf) && bf >= LIMITS.bodyFat[0] && bf <= LIMITS.bodyFat[1]);
+  const ok = kgOk && waistOk && bfOk;
+
+  const parts = (k: number, w: number | null, b: number | null) =>
+    [
+      kgText(k, units),
+      w != null ? t(W.waistPart, { v: lengthIn(w, units).toFixed(1) + " " + wu }) : null,
+      b != null ? t(W.bfPart, { v: (b * 100).toFixed(1) + "%" }) : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
 
   const open = () => {
-    setF({ kg: logged ? weightIn(logged.kg, units).toFixed(1) : "", waist: logged?.waistCm != null ? lengthIn(logged.waistCm, units).toFixed(1) : "" });
+    setF({
+      kg: logged ? weightIn(logged.kg, units).toFixed(1) : "",
+      waist: logged?.waistCm != null ? lengthIn(logged.waistCm, units).toFixed(1) : "",
+      bf: logged?.bf != null ? (logged.bf * 100).toFixed(1) : "",
+    });
     setTried(false);
     setEditing(true);
   };
   const save = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!kgOk || !waistOk) return setTried(true);
-    logWeigh({ kg: Math.round(kg * 100) / 100, waistCm: waist == null ? null : Math.round(waist * 10) / 10 });
+    if (!ok) return setTried(true);
+    logWeigh({
+      kg: Math.round(kg * 100) / 100,
+      waistCm: waist == null ? null : Math.round(waist * 10) / 10,
+      bf: bf == null ? null : Math.round(bf * 1000) / 1000,
+    });
     setEditing(false);
   };
   const lim = (x: readonly [number, number], fn: (v: number, u: Units) => number) => x.map((v) => Math.round(fn(v, units)));
@@ -116,22 +176,20 @@ export function WeighIn({ weights, cal, units, today }: { weights: Record<string
       </h2>
       {logged && !editing ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p>
-            {logged.waistCm != null
-              ? t(W.todayWaist, { kg: kgText(logged.kg, units), waist: lengthIn(logged.waistCm, units).toFixed(1) + " " + wu })
-              : t(W.today, { kg: kgText(logged.kg, units) })}
-          </p>
+          <p>{t(W.today, { parts: parts(logged.kg, logged.waistCm, logged.bf) })}</p>
           <Button type="button" variant="ghost" onClick={open}>
             {W.change}
           </Button>
         </div>
       ) : (
         <form className="grid gap-3" onSubmit={save} noValidate>
-          <div className="grid grid-cols-2 gap-3">
+          <div className={"grid items-end gap-3 " + (scale ? "grid-cols-3" : "grid-cols-2")}>
             <Field label={t(W.weight, { u: units })} value={f.kg} invalid={tried && !kgOk} onChange={(v) => setF((x) => ({ ...x, kg: v }))} />
             <Field label={t(W.waist, { u: wu })} value={f.waist} invalid={tried && !waistOk} onChange={(v) => setF((x) => ({ ...x, waist: v }))} />
+            {scale && <Field label={W.bf} value={f.bf} invalid={tried && !bfOk} onChange={(v) => setF((x) => ({ ...x, bf: v }))} />}
           </div>
-          {tried && (!kgOk || !waistOk) && (
+          <p className="note -mt-1">{scale ? W.optional : W.optionalWaist}</p>
+          {tried && !ok && (
             <p className="text-sm text-accent" role="alert">
               {t(W.invalid, { lo, hi, u: units, wlo, whi, wu })}
             </p>
@@ -141,9 +199,13 @@ export function WeighIn({ weights, cal, units, today }: { weights: Record<string
           </div>
         </form>
       )}
-      {week.avg != null && <p className="text-body-sm">{week.n === 1 ? t(W.averageOne, { kg: kgText(week.avg, units) }) : t(W.average, { kg: kgText(week.avg, units), n: week.n })}</p>}
+      {week.avg != null && (
+        <p className="text-body-sm">
+          {t(week.n === 1 ? W.averageOne : W.average, { parts: parts(week.avg, weekWaist.avg, weekBf.avg), n: week.n })}
+        </p>
+      )}
       <p className="note leading-normal">
-        {t(W.next, { date: dateText(nextCheck(cal)) })} {W.tip}
+        {t(W.next, { date: dateText(nextCheck(cal)) })} {scale ? W.tip : W.tipWaist}
       </p>
     </section>
   );

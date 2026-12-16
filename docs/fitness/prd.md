@@ -22,7 +22,7 @@ This line opens onboarding and the About page. Keep it word for word.
 ### Version 1 (build this)
 
 1. **Goal selector** on the start screen: fat loss, hypertrophy, strength, endurance, general health. Exactly one goal (decided 14 December 2026: no secondary goal in v1).
-2. **Body fat target picker:** current body fat % (or "I don't know" with a waist-based estimate) and target %. Shows target weight, weeks needed at 0.5%, 0.75% and 1% a week, and a finish date. The user picks a pace.
+2. **Body fat target picker:** current body fat % (or "I don't know" with a waist-based estimate) and target %. Shows target weight, weeks needed at 0.5%, 0.75% and 1% a week, and a finish date. The user picks a pace, or "Keep my weight" (recomposition at maintenance, no finish date).
 3. **Equipment setting:** gym, home (with a kit checklist: dumbbells, bands, bench, pull-up bar) or bodyweight. Every exercise shown is filtered by this setting.
 4. **Weekly training plan** from one shared engine with five goal presets, for 2 to 6 days a week (see Behaviour rules).
 5. **Session logger:** target sets, reps and reps in reserve (RIR); last time's numbers; a suggested load; a swap to another exercise of the same pattern that fits the equipment.
@@ -75,6 +75,7 @@ This line opens onboarding and the About page. Keep it word for word.
 ### Recalibration (every 2 weeks)
 
 - Compare the 7-day average weight change with the planned pace. If it is off by more than 25%, move calories by the gap, at most 150 kcal per step.
+- On a fat goal with 3 or more weigh-ins a week that include body fat or waist, compare fat mass instead of weight in a deficit. With fewer, a body fat drop of 1.5 points or a waist drop of 1 cm only stops a cut.
 - After 8 to 12 weeks in a deficit, offer a 1 to 2 week diet break at maintenance.
 
 ### Readiness from Uberman
@@ -112,6 +113,7 @@ This line opens onboarding and the About page. Keep it word for word.
 - Calories never fall below resting energy, and the planned loss rate never exceeds 1% a week.
 - Logging every set at the top of the rep range at target RIR raises the next session's suggested load by one step.
 - A 2-week weight trend 30% slower than planned changes calories by no more than 150 kcal.
+- Weight 0.1 kg down in 2 weeks with the waist 1.5 cm down keeps calories the same on a fat-loss plan.
 - Three unticked sleep nights in a row show reduced sets and a slower pace on the next plan.
 - Any health-check yes, or "prefer not to say", turns off the deficit and shows the professional note.
 - A yes to the eating disorder question shows no calorie or macro numbers anywhere.

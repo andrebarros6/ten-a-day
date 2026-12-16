@@ -4,7 +4,7 @@
 
 import type { Setup, Units } from "../train/engine";
 import { freshCalibration, KEEP_CHECKS, type Calibration, type Check, type Outcome, type Weigh } from "./calibrate";
-import { DEFAULT_PACE, PACES, rfm, STEP_BANDS, type Answer, type Health, type PlanInput, type StepBand } from "./plan";
+import { DEFAULT_PACE, PACES, RECOMP, rfm, STEP_BANDS, type Answer, type Health, type PlanInput, type StepBand } from "./plan";
 
 export const BODY_KEY = "tenaday.body.v1";
 
@@ -125,7 +125,7 @@ export function parseBody(raw: string | null): BodyState {
   const bodyFat = p.bodyFat == null ? null : num(p.bodyFat);
   const waistCm = p.waistCm == null ? null : num(p.waistCm);
   const target = p.targetBodyFat == null ? null : num(p.targetBodyFat);
-  const pace = PACES.includes(num(p.pace) as (typeof PACES)[number]) ? num(p.pace) : DEFAULT_PACE;
+  const pace = PACES.includes(num(p.pace) as (typeof PACES)[number]) || num(p.pace) === RECOMP ? num(p.pace) : DEFAULT_PACE;
 
   const ok =
     sex &&
@@ -167,7 +167,7 @@ export function parseBody(raw: string | null): BodyState {
 
 const KEY = /^\d{4}-\d\d-\d\d$/;
 const isKey = (x: unknown): x is string => typeof x === "string" && KEY.test(x);
-const OUTCOMES: Outcome[] = ["onTrack", "above", "below", "few"];
+const OUTCOMES: Outcome[] = ["onTrack", "above", "below", "few", "held"];
 /** Corrections beyond this are not something two-week steps of 150 kcal could reach in a year. */
 const MAX_DELTA = 4000;
 
@@ -179,8 +179,13 @@ function parseWeights(x: unknown): Record<string, Weigh> {
     const w = v as Record<string, unknown>;
     const kg = num(w.kg);
     const waist = w.waistCm == null ? null : num(w.waistCm);
+    const bf = w.bf == null ? null : num(w.bf);
     if (!inRange(kg, LIMITS.weightKg)) continue;
-    out[k] = { kg, waistCm: waist != null && inRange(waist, LIMITS.waistCm) ? waist : null };
+    out[k] = {
+      kg,
+      waistCm: waist != null && inRange(waist, LIMITS.waistCm) ? waist : null,
+      bf: bf != null && inRange(bf, LIMITS.bodyFat) ? bf : null,
+    };
   }
   return out;
 }
@@ -192,6 +197,8 @@ function parseCheck(x: unknown): Check | null {
   const avgA = opt(c.avgA);
   const avgB = opt(c.avgB);
   const actual = opt(c.actual);
+  // Added later: missing or bad values read as "not measured".
+  const optional = (v: unknown) => opt(v) ?? null;
   const nums = [c.n, c.planned, c.kcal, c.change].map(num);
   if (!isKey(c.date) || !OUTCOMES.includes(c.outcome as Outcome) || avgA === undefined || avgB === undefined || actual === undefined) return null;
   if (nums.some((v) => !Number.isFinite(v))) return null;
@@ -206,6 +213,13 @@ function parseCheck(x: unknown): Check | null {
     kcal: nums[2],
     change: nums[3],
     floored: c.floored === true,
+    by: c.by === "fat" ? "fat" : "weight",
+    bfA: optional(c.bfA),
+    bfB: optional(c.bfB),
+    waistA: optional(c.waistA),
+    waistB: optional(c.waistB),
+    fatA: optional(c.fatA),
+    fatB: optional(c.fatB),
     breakOffer: c.breakOffer === true,
     seen: c.seen === true,
   };
