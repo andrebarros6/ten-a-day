@@ -195,7 +195,7 @@ test("protocols list shows today's done markers", async ({ page }) => {
 test("phones: the sections float at the bottom and never cover the page end", async ({ page }) => {
   await page.goto("/protocol/food/");
   const nav = page.getByRole("navigation", { name: "Sections" });
-  await expect(nav.getByRole("link")).toHaveText(["Today", "Train", "Protocols"]);
+  await expect(nav.getByRole("link")).toHaveText(["Today", "Train", "Eat", "Protocols"]);
   await expect(nav.getByRole("link", { name: "Protocols" })).toHaveAttribute("aria-current", "page");
   const box = (await nav.boundingBox())!;
   expect(box.y + box.height).toBeGreaterThan(740 - 40);
@@ -230,8 +230,7 @@ test("discoverability: robots, sitemap, manifest, llms.txt, security.txt and can
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain(`<loc>${SITE}/protocol/food/</loc>`);
   expect(sitemap).toContain(`<loc>${SITE}/privacy/</loc>`);
-  // Eat stays out of the sitemap until launch day.
-  expect(sitemap).not.toContain("/eat/");
+  expect(sitemap).toContain(`<loc>${SITE}/eat/</loc>`);
 
   const manifest = await (await request.get("/manifest.webmanifest")).json();
   expect(manifest).toMatchObject({ short_name: "Uberman", start_url: "/", display: "standalone" });
@@ -248,4 +247,9 @@ test("discoverability: robots, sitemap, manifest, llms.txt, security.txt and can
   await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
   await page.goto("/");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${SITE}/`);
+
+  // Eat is live: indexed, and in the sections.
+  await page.goto("/eat/");
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Eat" })).toHaveAttribute("aria-current", "page");
 });

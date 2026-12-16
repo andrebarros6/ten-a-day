@@ -7,8 +7,7 @@ export const SITE_URL = APP_URL || "https://uberman.barrosbuilds.com";
 export const REPO_URL = process.env.NEXT_PUBLIC_REPO_URL ?? "https://github.com/andrebarros6/ten-a-day";
 
 /**
- * The body plan launches on 17 December 2026 (spec.md). Until then Eat is left out of the
- * navigation and kept out of search indexes; /eat/ itself works for testing. Set to true on
- * launch day.
+ * The body plan launched on 17 December 2026 (spec.md). When false, Eat is left out of the
+ * navigation, the sitemap and search indexes, while /eat/ itself still works.
  */
-export const EAT_LIVE = false;
+export const EAT_LIVE = true;
