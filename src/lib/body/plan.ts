@@ -86,7 +86,7 @@ export function paceOptions(weightKg: number, bodyFat: number, targetBodyFat: nu
 /* Defaults per goal (spec, "Engine rules"): the middle of each research range. */
 const PROTEIN: Record<Goal, number> = { fatloss: 2.2, hypertrophy: 1.8, strength: 1.8, endurance: 1.6, health: 1.4 };
 const SURPLUS: Record<Level, number> = { beginner: 0.1, intermediate: 0.075, advanced: 0.05 };
-const FAT_SHARE = 0.25;
+export const FAT_SHARE = 0.25;
 
 /** The three answers that can turn the deficit off. "skip" is "prefer not to say" and counts as yes. */
 export type Answer = "yes" | "no" | "skip";

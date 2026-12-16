@@ -1,7 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { addWeigh, applyCheck, freshCalibration, isDue, markSeen, runCheck, startBreak, type Weigh } from "@/lib/body/calibrate";
+import type { Targets } from "@/lib/body/plan";
 import { BODY_KEY, EMPTY_BODY, parseBody, type BodyState, type Profile } from "@/lib/body/profile";
+import { dayKey } from "@/lib/day";
 
 /* Body plan state under its own localStorage key. Same pattern as ./train-store. */
 
@@ -41,12 +44,38 @@ function subscribe(cb: () => void) {
   return () => void listeners.delete(cb);
 }
 
-export function saveProfile(profile: Profile) {
-  const next: BodyState = { ...snap.body, profile, st: Date.now() };
+function commit(change: Partial<BodyState>) {
+  const next: BodyState = { ...snap.body, ...change, st: Date.now() };
   try {
     localStorage.setItem(BODY_KEY, JSON.stringify(next));
   } catch {}
   emit(next);
+}
+
+/** Save the answers. New answers start a new calibration; weigh-ins are kept. */
+export function saveProfile(profile: Profile) {
+  commit({ profile, cal: freshCalibration(dayKey(new Date())) });
+}
+
+export function logWeigh(w: Weigh) {
+  commit({ weights: addWeigh(snap.body.weights, dayKey(new Date()), w) });
+}
+
+/** Run the 2-week check when it is due. Called whenever the plan is shown. */
+export function checkIfDue(base: Targets) {
+  const { cal, weights, profile } = snap.body;
+  const today = dayKey(new Date());
+  if (!profile || !cal || !isDue(cal, today)) return;
+  const { check, delta } = runCheck(base, cal, weights, today);
+  commit({ cal: applyCheck(cal, check, delta) });
+}
+
+export function takeBreak(weeks: 1 | 2) {
+  if (snap.body.cal) commit({ cal: startBreak(snap.body.cal, dayKey(new Date()), weeks) });
+}
+
+export function dismissCheck() {
+  if (snap.body.cal) commit({ cal: markSeen(snap.body.cal) });
 }
 
 export function useBody(): BodyState & { ready: boolean } {

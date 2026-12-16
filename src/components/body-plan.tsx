@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { dayKey } from "@/lib/day";
 import { m, t } from "@/lib/labels";
 import { healthOutcome, paceOptions, roundG, roundKcal, STEP_BANDS, targets, targetWeight, type Answer, type StepBand, type Targets } from "@/lib/body/plan";
@@ -22,8 +22,11 @@ import {
   type Profile,
 } from "@/lib/body/profile";
 import type { Setup, Units } from "@/lib/train/engine";
-import { saveProfile, useBody } from "./body-store";
+import { calibrated } from "@/lib/body/calibrate";
+import { checkIfDue, saveProfile, useBody } from "./body-store";
+import { BreakNote, CheckCard, WeighIn } from "./checkin";
 import { EatToday } from "./eat";
+import { useTenADay } from "./store";
 import { useTraining } from "./train-store";
 import { Button } from "./ui/button";
 
@@ -48,6 +51,13 @@ function dateLabel(d: Date, now: Date): string {
 export function BodyView() {
   const tr = useTraining();
   const body = useBody();
+  const { now } = useTenADay();
+  const today = now ? dayKey(now) : null;
+  const base = useMemo(() => (body.profile && tr.setup ? targets(toPlanInput(body.profile, tr.setup)) : null), [body.profile, tr.setup]);
+  // The 2-week check runs when the plan is shown on or after its day.
+  useEffect(() => {
+    if (base && today && !base.outcome.maintenanceOnly) checkIfDue(base);
+  }, [base, today]);
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
   useEffect(() => {
@@ -55,7 +65,7 @@ export function BodyView() {
     const id = window.setTimeout(() => setSaved(false), 2500);
     return () => window.clearTimeout(id);
   }, [saved]);
-  if (!tr.ready || !body.ready) return null;
+  if (!tr.ready || !body.ready || !today) return null;
 
   if (!tr.setup)
     return (
@@ -82,13 +92,30 @@ export function BodyView() {
       />
     );
 
-  const plan = targets(toPlanInput(body.profile, tr.setup));
+  const formula = base ?? targets(toPlanInput(body.profile, tr.setup));
+  // Calibration only runs on plans with a deficit or surplus the person chose, never after a health flag.
+  const cal = formula.outcome.maintenanceOnly ? null : body.cal;
+  const plan = calibrated(formula, cal, today);
+  const steady = calibrated(formula, cal && { ...cal, breakUntil: null }, today);
+  const units = tr.setup.units;
   return (
-    <EatToday plan={plan} started={body.profile.started}>
+    <EatToday
+      plan={plan}
+      started={body.profile.started}
+      top={
+        cal && (
+          <>
+            <BreakNote plan={plan} cal={cal} />
+            <CheckCard base={formula} cal={cal} units={units} today={today} />
+          </>
+        )
+      }
+      weigh={cal && <WeighIn weights={body.weights} cal={cal} units={units} today={today} />}
+    >
       <details className="border-y border-line py-3">
         <summary className="cursor-pointer font-display text-xl font-bold">{m.body.eat.plan}</summary>
         <div className="mt-4 grid gap-4">
-          <PlanBody profile={body.profile} setup={tr.setup} plan={plan} />
+          <PlanBody profile={body.profile} setup={tr.setup} plan={steady} delta={steady.kcal - formula.kcal} />
           <div>
             <Button type="button" variant="ghost" onClick={() => setEditing(true)}>
               {B.plan.edit}
@@ -629,7 +656,7 @@ function Target({ f, set, u, x, goal, head }: StepProps & { u: Units; x: Measure
 
 /* ---------- the plan ---------- */
 
-function PlanBody({ profile, setup, plan }: { profile: Profile; setup: Setup; plan: Targets }) {
+function PlanBody({ profile, setup, plan, delta = 0 }: { profile: Profile; setup: Setup; plan: Targets; delta?: number }) {
   const P = B.plan;
   const goal = m.train.setup.goals[setup.goal][0];
   const bf = bodyFatOf(profile);
@@ -702,7 +729,8 @@ function PlanBody({ profile, setup, plan }: { profile: Profile; setup: Setup; pl
           {[
             [profile.source === "scale" ? P.restingLean : P.restingBasic, n0(roundKcal(plan.resting))],
             [t(P.factor, { factor: plan.factor, days: setup.days, steps: stepsLabel }), n0(roundKcal(plan.maintenance))],
-            [adjustLabel, signed(kcal - roundKcal(plan.maintenance))],
+            [adjustLabel, signed(roundKcal(plan.kcal - delta) - roundKcal(plan.maintenance))],
+            ...(Math.round(delta) !== 0 ? [[m.body.eat.check.fromChecks, signed(kcal - roundKcal(plan.kcal - delta))]] : []),
           ].map(([k, v]) => (
             <div key={k} className="flex justify-between gap-3 border-b border-line py-1.5">
               <dt>{k}</dt>

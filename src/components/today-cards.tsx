@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useMemo } from "react";
+import { calibrated } from "@/lib/body/calibrate";
 import { dayOf, mealFor, proteinMeals, totals } from "@/lib/body/food";
 import { roundG, roundKcal, targets } from "@/lib/body/plan";
 import { toPlanInput } from "@/lib/body/profile";
 import { dayKey } from "@/lib/day";
 import { m, t } from "@/lib/labels";
 import { nextDay, readinessOf } from "@/lib/train/log";
-import { useBody } from "./body-store";
+import { checkIfDue, useBody } from "./body-store";
 import { useFood } from "./food-store";
 import { useTenADay } from "./store";
 import { startDraft, useTraining } from "./train-store";
@@ -117,9 +119,15 @@ export function FoodCard({ fallback }: { fallback: React.ReactNode }) {
   const tr = useTraining();
   const body = useBody();
   const food = useFood();
-  if (!now || !tr.ready || !body.ready || !food.ready || !tr.setup || !body.profile) return fallback;
-  const plan = targets(toPlanInput(body.profile, tr.setup));
-  const day = dayOf(food, dayKey(now));
+  const today = now ? dayKey(now) : null;
+  const base = useMemo(() => (body.profile && tr.setup ? targets(toPlanInput(body.profile, tr.setup)) : null), [body.profile, tr.setup]);
+  // A 2-week check that falls due runs from Today as well as from Eat.
+  useEffect(() => {
+    if (base && today && !base.outcome.maintenanceOnly) checkIfDue(base);
+  }, [base, today]);
+  if (!now || !today || !base || !tr.ready || !body.ready || !food.ready) return fallback;
+  const plan = calibrated(base, base.outcome.maintenanceOnly ? null : body.cal, today);
+  const day = dayOf(food, today);
   const walk = day.walk ? F.walked : F.noWalk;
 
   if (plan.outcome.hideNumbers)

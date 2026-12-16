@@ -3,6 +3,7 @@
    the screens convert from the units chosen in Train. */
 
 import type { Setup, Units } from "../train/engine";
+import { freshCalibration, KEEP_CHECKS, type Calibration, type Check, type Outcome, type Weigh } from "./calibrate";
 import { DEFAULT_PACE, PACES, rfm, STEP_BANDS, type Answer, type Health, type PlanInput, type StepBand } from "./plan";
 
 export const BODY_KEY = "tenaday.body.v1";
@@ -28,8 +29,15 @@ export type Profile = {
   started: string;
 };
 
-export type BodyState = { profile: Profile | null; st: number };
-export const EMPTY_BODY: BodyState = { profile: null, st: 0 };
+export type BodyState = {
+  profile: Profile | null;
+  /** Weigh-ins by day key. Kept when the answers change: they are measurements. */
+  weights: Record<string, Weigh>;
+  /** The 2-week recalibration; null until there is a profile. */
+  cal: Calibration | null;
+  st: number;
+};
+export const EMPTY_BODY: BodyState = { profile: null, weights: {}, cal: null, st: 0 };
 
 /* Accepted ranges. Outside these the screens ask again rather than guess. */
 export const LIMITS = {
@@ -100,8 +108,9 @@ export function parseBody(raw: string | null): BodyState {
   }
   if (!o || typeof o !== "object") return { ...EMPTY_BODY };
   const st = typeof o.st === "number" ? o.st : 0;
+  const weights = parseWeights(o.weights);
   const p = o.profile as Record<string, unknown> | null;
-  if (!p || typeof p !== "object") return { profile: null, st };
+  if (!p || typeof p !== "object") return { profile: null, weights, cal: null, st };
 
   const h = (p.health ?? {}) as Record<string, unknown>;
   const answer = (x: unknown): Answer | null => (ANSWERS.includes(x as Answer) ? (x as Answer) : null);
@@ -131,10 +140,12 @@ export function parseBody(raw: string | null): BodyState {
     (source === "scale" ? bodyFat != null && inRange(bodyFat, LIMITS.bodyFat) : waistCm != null && inRange(waistCm, LIMITS.waistCm)) &&
     (target == null || inRange(target, LIMITS.bodyFat)) &&
     typeof p.started === "string";
-  if (!ok) return { profile: null, st };
+  if (!ok) return { profile: null, weights, cal: null, st };
 
   return {
     st,
+    weights,
+    cal: parseCal(o.cal, p.started as string),
     profile: {
       sex,
       age,
@@ -150,4 +161,62 @@ export function parseBody(raw: string | null): BodyState {
       started: p.started as string,
     },
   };
+}
+
+/* ---------- weigh-ins and calibration ---------- */
+
+const KEY = /^\d{4}-\d\d-\d\d$/;
+const isKey = (x: unknown): x is string => typeof x === "string" && KEY.test(x);
+const OUTCOMES: Outcome[] = ["onTrack", "above", "below", "few"];
+/** Corrections beyond this are not something two-week steps of 150 kcal could reach in a year. */
+const MAX_DELTA = 4000;
+
+function parseWeights(x: unknown): Record<string, Weigh> {
+  const out: Record<string, Weigh> = {};
+  if (!x || typeof x !== "object" || Array.isArray(x)) return out;
+  for (const [k, v] of Object.entries(x as Record<string, unknown>)) {
+    if (!isKey(k) || !v || typeof v !== "object") continue;
+    const w = v as Record<string, unknown>;
+    const kg = num(w.kg);
+    const waist = w.waistCm == null ? null : num(w.waistCm);
+    if (!inRange(kg, LIMITS.weightKg)) continue;
+    out[k] = { kg, waistCm: waist != null && inRange(waist, LIMITS.waistCm) ? waist : null };
+  }
+  return out;
+}
+
+function parseCheck(x: unknown): Check | null {
+  if (!x || typeof x !== "object") return null;
+  const c = x as Record<string, unknown>;
+  const opt = (v: unknown) => (v == null ? null : Number.isFinite(num(v)) ? num(v) : undefined);
+  const avgA = opt(c.avgA);
+  const avgB = opt(c.avgB);
+  const actual = opt(c.actual);
+  const nums = [c.n, c.planned, c.kcal, c.change].map(num);
+  if (!isKey(c.date) || !OUTCOMES.includes(c.outcome as Outcome) || avgA === undefined || avgB === undefined || actual === undefined) return null;
+  if (nums.some((v) => !Number.isFinite(v))) return null;
+  return {
+    date: c.date,
+    avgA,
+    avgB,
+    n: nums[0],
+    planned: nums[1],
+    actual,
+    outcome: c.outcome as Outcome,
+    kcal: nums[2],
+    change: nums[3],
+    floored: c.floored === true,
+    breakOffer: c.breakOffer === true,
+    seen: c.seen === true,
+  };
+}
+
+function parseCal(x: unknown, started: string): Calibration {
+  const fresh = freshCalibration(started);
+  if (!x || typeof x !== "object") return fresh;
+  const c = x as Record<string, unknown>;
+  const delta = num(c.delta);
+  if (!isKey(c.start) || !isKey(c.since) || !Number.isFinite(delta) || Math.abs(delta) > MAX_DELTA) return fresh;
+  const checks = Array.isArray(c.checks) ? c.checks.map(parseCheck).filter((k): k is Check => k != null).slice(-KEEP_CHECKS) : [];
+  return { start: c.start, since: c.since, delta, checks, breakUntil: isKey(c.breakUntil) ? c.breakUntil : null };
 }

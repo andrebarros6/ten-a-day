@@ -195,7 +195,7 @@
         "title": "What is stored",
         "body": [
           "Your wake time, your bed time and which protocols you ticked on which day, for up to 180 days. Your training setup (goal, equipment, schedule, age, sex and any best sets you enter) and the sets you log. Your theme choice. A random code for your share link, and the code of the link you arrived through if there was one.",
-          "If you set up the body plan: your sex, age, height, weight, body fat reading or waist size, usual daily steps, body fat target and pace, your answers to the health check, and the meals you log (name, calories and grams) and your after-meal walks, for up to 120 days.",
+          "If you set up the body plan: your sex, age, height, weight, body fat reading or waist size, usual daily steps, body fat target and pace, your answers to the health check, the meals you log (name, calories and grams) and your after-meal walks for up to 120 days, and your weigh-ins (weight and waist) for up to 400 days with the results of each 2-week check.",
           "All of it is kept in this browser's local storage. None of it is sent to a server."
         ]
       },
@@ -214,7 +214,7 @@
       {
         "title": "Visitor counts",
         "body": [
-          "To know how many people use the app, each page view is counted with Vercel Web Analytics. It sets no cookies and stores nothing on your device. It receives the page address without any share code, the referring site, your country, and your browser and device type. Your times, ticks, training, body plan, health answers, meals and share code are never sent."
+          "To know how many people use the app, each page view is counted with Vercel Web Analytics. It sets no cookies and stores nothing on your device. It receives the page address without any share code, the referring site, your country, and your browser and device type. Your times, ticks, training, body plan, health answers, meals, weigh-ins and share code are never sent."
         ]
       },
       {
@@ -231,7 +231,7 @@
       }
     ],
     "deleteTitle": "Delete your data",
-    "deleteBody": "This removes your times, every tick, your training plan, your logged sets, your body plan and health answers, your meal log and your share code from this browser. It cannot be undone. Data in other browsers or devices is not affected, because they do not share anything.",
+    "deleteBody": "This removes your times, every tick, your training plan, your logged sets, your body plan and health answers, your meal log, your weigh-ins and your share code from this browser. It cannot be undone. Data in other browsers or devices is not affected, because they do not share anything.",
     "deleteButton": "Delete my data on this device",
     "deleteConfirm": "Delete all Uberman data stored in this browser?",
     "deleted": "Deleted. Nothing from this app is stored in this browser now."
@@ -591,6 +591,45 @@
         "close": "These macros add up to {kcal} kcal, close to what you entered.",
         "far": "These macros add up to {kcal} kcal, far from what you entered. Check the numbers.",
         "invalid": "Enter calories between 1 and 5,000, and grams up to 500."
+      },
+      "weigh": {
+        "label": "Weigh-in",
+        "weight": "Weight {u}",
+        "waist": "Waist {u} (optional)",
+        "save": "Save weigh-in",
+        "today": "Today: {kg}",
+        "todayWaist": "Today: {kg}, waist {waist}",
+        "change": "Change",
+        "invalid": "Enter a weight between {lo} and {hi} {u}, and a waist between {wlo} and {whi} {wu} or leave it empty.",
+        "average": "Last 7 days: {kg} on average, from {n} weigh-ins.",
+        "averageOne": "Last 7 days: {kg}, from 1 weigh-in.",
+        "next": "Next 2-week check: {date}.",
+        "tip": "Weigh in at least once a week, at the same time of day, ideally in the morning before eating. The check compares 2-week averages, so one heavy day doesn't matter."
+      },
+      "check": {
+        "title": "Your 2-week check",
+        "trend": "Your average weight went from {a} to {b}: {actual} a week, against a plan of {planned}.",
+        "plannedHold": "no change",
+        "few": "There wasn't a weigh-in in each of the last two weeks, so there's nothing to compare yet. Calories stay at {kcal} kcal.",
+        "onTrack": "That's close enough to plan, so calories stay at {kcal} kcal.",
+        "above": {
+          "loss": "You're losing slower than planned, so calories go down {n} to {kcal} kcal.",
+          "gain": "You're gaining faster than planned, so calories go down {n} to {kcal} kcal.",
+          "hold": "Your weight is creeping up, so calories go down {n} to {kcal} kcal."
+        },
+        "below": {
+          "loss": "You're losing faster than planned, so calories go up {n} to {kcal} kcal.",
+          "gain": "You're gaining slower than planned, so calories go up {n} to {kcal} kcal.",
+          "hold": "Your weight is drifting down, so calories go up {n} to {kcal} kcal."
+        },
+        "floored": "Calories don't go below your resting energy, so they stay at {kcal} kcal.",
+        "why": "Weight swings with water from day to day, so this compares 2-week averages and moves calories by at most 150 a day.",
+        "breakOffer": "You've been eating below maintenance for {weeks} weeks. A break of 1 or 2 weeks at maintenance ({kcal} kcal) can make the next stretch easier, and the plan carries on after it.",
+        "break1": "Take a 1-week break",
+        "break2": "Take a 2-week break",
+        "ok": "Got it",
+        "onBreak": "Diet break: eating at maintenance, {kcal} kcal, until {date}. Then the plan picks up where it left off.",
+        "fromChecks": "From your 2-week checks"
       },
       "habits": {
         "note": "Eat shows habits here, not numbers. For any change to how you eat, a doctor or dietitian who knows you is the right guide. You can change your health answers below.",

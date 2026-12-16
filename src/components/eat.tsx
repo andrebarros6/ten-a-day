@@ -38,7 +38,21 @@ function Bar({ pct, tone, thick }: { pct: number; tone: string; thick?: boolean 
 }
 
 /** The Eat tab: today's log against the plan, or habits when numbers are hidden. */
-export function EatToday({ plan, started, children }: { plan: Targets; started: string; children: React.ReactNode }) {
+export function EatToday({
+  plan,
+  started,
+  top,
+  weigh,
+  children,
+}: {
+  plan: Targets;
+  started: string;
+  /** Shown under the day's heading: the 2-week check and a diet break. Numbers view only. */
+  top?: React.ReactNode;
+  /** Shown after the meals: the weigh-in. Numbers view only. */
+  weigh?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   const food = useFood();
   // The day is read on the client only: the page is prerendered without a clock.
   const [now, setNow] = useState<Date | null>(null);
@@ -65,7 +79,7 @@ export function EatToday({ plan, started, children }: { plan: Targets; started: 
           {children}
         </Habits>
       ) : (
-        <Numbers day={day} date={t(E.dateWeek, { date, week: weekOf(started, key) })} plan={plan} change={change}>
+        <Numbers day={day} date={t(E.dateWeek, { date, week: weekOf(started, key) })} plan={plan} change={change} top={top} weigh={weigh}>
           {children}
         </Numbers>
       )}
@@ -89,7 +103,23 @@ function Walk({ day, change }: { day: FoodDay; change: Change }) {
   );
 }
 
-function Numbers({ day, date, plan, change, children }: { day: FoodDay; date: string; plan: Targets; change: Change; children: React.ReactNode }) {
+function Numbers({
+  day,
+  date,
+  plan,
+  change,
+  top,
+  weigh,
+  children,
+}: {
+  day: FoodDay;
+  date: string;
+  plan: Targets;
+  change: Change;
+  top?: React.ReactNode;
+  weigh?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   // Today's "Log lunch" link opens the sheet straight away. This view only renders in the browser.
   const [adding, setAdding] = useState<Meal | null>(() => {
     const q = new URLSearchParams(window.location.search).get("add");
@@ -121,6 +151,7 @@ function Numbers({ day, date, plan, change, children }: { day: FoodDay; date: st
           <span className="text-note text-muted">{left >= 0 ? E.left : E.over}</span>
         </div>
       </div>
+      {top}
 
       <div className="rounded-card border border-line bg-surface px-4 py-3.5">
         <div className="flex items-baseline justify-between">
@@ -204,6 +235,7 @@ function Numbers({ day, date, plan, change, children }: { day: FoodDay; date: st
         <Walk day={day} change={change} />
         <p className="mt-2 text-caption leading-normal text-muted">{E.disclaimer}</p>
       </div>
+      {weigh}
       {children}
       <AddSheet meal={adding} onClose={() => setAdding(null)} change={change} />
     </>

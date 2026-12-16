@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { freshCalibration } from "./calibrate";
 import { targets } from "./plan";
 import {
   bodyFatOf,
@@ -31,14 +32,27 @@ const profile: Profile = {
 const raw = (p: unknown) => JSON.stringify({ profile: p, st: 5 });
 
 describe("parseBody", () => {
+  it("keeps valid weigh-ins and calibration, and drops bad ones", () => {
+    const check = { date: "2026-12-31", avgA: 92, avgB: 91.6, n: 9, planned: -0.69, actual: -0.4, outcome: "above", kcal: 1940, change: -150, floored: false, breakOffer: false, seen: false };
+    const cal = { start: "2026-12-17", since: "2026-12-31", delta: -150, checks: [check, { date: "x" }, { ...check, outcome: "?" }], breakUntil: null };
+    const weights = { "2026-12-17": { kg: 92, waistCm: 98 }, "2026-12-18": { kg: 5, waistCm: null }, nope: { kg: 90 }, "2026-12-19": { kg: 91.5, waistCm: 9 } };
+    const b = parseBody(JSON.stringify({ profile, weights, cal, st: 1 }));
+    expect(b.weights).toEqual({ "2026-12-17": { kg: 92, waistCm: 98 }, "2026-12-19": { kg: 91.5, waistCm: null } });
+    expect(b.cal).toEqual({ ...cal, checks: [check] });
+    // Weigh-ins survive without a profile; a broken calibration starts fresh.
+    expect(parseBody(JSON.stringify({ weights })).weights).toHaveProperty("2026-12-17");
+    expect(parseBody(JSON.stringify({ profile, cal: { ...cal, delta: 1e9 } })).cal).toEqual(freshCalibration(profile.started));
+    expect(parseBody(JSON.stringify({ profile, cal: { ...cal, breakUntil: "soon" } })).cal?.breakUntil).toBeNull();
+  });
+
   it("round-trips a valid profile", () => {
-    expect(parseBody(raw(profile))).toEqual({ profile, st: 5 });
+    expect(parseBody(raw(profile))).toEqual({ profile, weights: {}, cal: freshCalibration(profile.started), st: 5 });
   });
   it("is empty for nothing or junk", () => {
     expect(parseBody(null).profile).toBeNull();
     expect(parseBody("{nope").profile).toBeNull();
     expect(parseBody("42").profile).toBeNull();
-    expect(parseBody(raw(null))).toEqual({ profile: null, st: 5 });
+    expect(parseBody(raw(null))).toEqual({ profile: null, weights: {}, cal: null, st: 5 });
   });
   it("drops a profile with a missing health answer, so the check runs again", () => {
     expect(parseBody(raw({ ...profile, health: { pregnant: "no", eatingDisorder: "no" } })).profile).toBeNull();

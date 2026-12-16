@@ -266,3 +266,111 @@ test("today: the habits food card has no numbers", async ({ page }) => {
   await expect(card).not.toContainText(/kcal|\d+ g\b/);
   await expect(card.getByRole("link", { name: "Open Eat" })).toHaveAttribute("href", "/eat/");
 });
+
+/* Weigh-ins and the 2-week check. The worked example plans 0.69 kg a week of loss on 2,090 kcal. */
+const START = new Date(2026, 11, 17, 9, 0);
+const at = (days: number) => new Date(START.getTime() + days * 86400000);
+const PLANNED = -(760 * 7) / 7700;
+
+// Seeds from /privacy/, a page that doesn't load the body plan, so no open Eat page writes over it.
+async function seedWeights(page: Page, fromDay: number, startKg: number, perWeek: number, days = 14) {
+  await page.goto("/privacy/");
+  return page.evaluate(
+    ([fromDay, startKg, perWeek, days]) => {
+      const b = JSON.parse(localStorage.getItem("tenaday.body.v1")!);
+      const d0 = Date.parse("2026-12-17T12:00:00Z") + fromDay * 864e5;
+      for (let i = 0; i < days; i++) b.weights[new Date(d0 + i * 864e5).toISOString().slice(0, 10)] = { kg: startKg + (perWeek * i) / 7, waistCm: null };
+      localStorage.setItem("tenaday.body.v1", JSON.stringify(b));
+    },
+    [fromDay, startKg, perWeek, days],
+  );
+}
+
+test("weigh-in: bad numbers are marked, a good one is saved and averaged", async ({ page }) => {
+  await page.clock.setFixedTime(START);
+  await setUpExample(page);
+  const card = page.getByTestId("weigh-in");
+  await expect(card).toContainText("Next 2-week check: Thu 31 Dec.");
+  await card.getByLabel("Weight kg").fill("5");
+  await card.getByRole("button", { name: "Save weigh-in" }).click();
+  await expect(card.getByRole("alert")).toContainText("between 35 and 250 kg");
+  await expect(card.getByLabel("Weight kg")).toHaveAttribute("aria-invalid", "true");
+  await card.getByLabel("Weight kg").fill("92,4");
+  await card.getByLabel("Waist cm (optional)").fill("98");
+  await card.getByRole("button", { name: "Save weigh-in" }).click();
+  await expect(card).toContainText("Today: 92.4 kg, waist 98.0 cm");
+  await expect(card).toContainText("Last 7 days: 92.4 kg, from 1 weigh-in.");
+  await page.reload();
+  await expect(card).toContainText("Today: 92.4 kg");
+  await card.getByRole("button", { name: "Change" }).click();
+  await expect(card.getByLabel("Weight kg")).toHaveValue("92.4");
+});
+
+test("2-week check: losing 30% slower than planned takes 150 kcal off", async ({ page }) => {
+  await page.clock.setFixedTime(START);
+  await setUpExample(page);
+  await seedWeights(page, 0, 92, PLANNED * 0.7);
+  await page.clock.setFixedTime(at(14));
+  await page.goto("/eat/");
+  const check = page.getByTestId("check");
+  await expect(check).toContainText("Your average weight went from 91.8 kg to 91.3 kg: −0.48 kg a week, against a plan of −0.69 kg.");
+  await expect(check).toContainText("You're losing slower than planned, so calories go down 150 to 1,940 kcal.");
+  await expect(page.getByTestId("kcal-left")).toHaveText("1,940");
+  // No break offer before 8 weeks.
+  await expect(check.getByRole("button", { name: /break/ })).toHaveCount(0);
+  await check.getByRole("button", { name: "Got it" }).click();
+  await expect(check).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId("kcal-left")).toHaveText("1,940");
+  await expect(page.getByTestId("check")).toHaveCount(0);
+  await page.getByText("Your plan and answers").click();
+  await expect(page.locator("main")).toContainText("From your 2-week checks");
+  await page.goto("/");
+  await expect(page.getByTestId("food-card")).toContainText("0 of 1,940 kcal");
+});
+
+test("2-week check: without weigh-ins in both weeks nothing changes", async ({ page }) => {
+  await page.clock.setFixedTime(START);
+  await setUpExample(page);
+  await page.clock.setFixedTime(at(15));
+  await page.goto("/eat/");
+  await expect(page.getByTestId("check")).toContainText("nothing to compare yet. Calories stay at 2,090 kcal.");
+  await expect(page.getByTestId("kcal-left")).toHaveText("2,090");
+  await expect(page.getByTestId("weigh-in")).toContainText("Next 2-week check: Fri 15 Jan.");
+});
+
+test("diet break: offered after 8 weeks, runs at maintenance, then the plan resumes", async ({ page }) => {
+  await page.clock.setFixedTime(START);
+  await setUpExample(page);
+  await seedWeights(page, 42, 88, PLANNED);
+  await page.clock.setFixedTime(at(56));
+  await page.goto("/eat/");
+  const check = page.getByTestId("check");
+  await expect(check).toContainText("close enough to plan, so calories stay at 2,090 kcal.");
+  await expect(check).toContainText("eating below maintenance for 8 weeks. A break of 1 or 2 weeks at maintenance (2,850 kcal)");
+  await check.getByRole("button", { name: "Take a 1-week break" }).click();
+  await expect(page.getByTestId("break")).toContainText("eating at maintenance, 2,850 kcal, until Wed 17 Feb.");
+  await expect(page.getByTestId("kcal-left")).toHaveText("2,850");
+  await expect(page.getByTestId("weigh-in")).toContainText("Next 2-week check: Thu 4 Mar.");
+
+  await page.clock.setFixedTime(at(63));
+  await page.goto("/eat/");
+  await expect(page.getByTestId("break")).toHaveCount(0);
+  await expect(page.getByTestId("kcal-left")).toHaveText("2,090");
+});
+
+test("no weigh-ins or checks when numbers are hidden", async ({ page }) => {
+  await page.clock.setFixedTime(START);
+  await trainFor(page, "fatloss");
+  await aboutYou(page);
+  await answer(page, "Yes");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Start the plan" }).click();
+  await expect(page.getByText("Eat shows habits here, not numbers")).toBeVisible();
+  await page.clock.setFixedTime(at(20));
+  await page.goto("/eat/");
+  await expect(page.getByText("Eat shows habits here, not numbers")).toBeVisible();
+  await expect(page.getByTestId("weigh-in")).toHaveCount(0);
+  await expect(page.getByTestId("check")).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("tenaday.body.v1")!).cal.checks)).toEqual([]);
+});
