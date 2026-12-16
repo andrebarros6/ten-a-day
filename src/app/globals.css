@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Layout: one narrow app column with four sections (a bottom pill on phones, tabs above 640px). Today is a time-ordered
+/* Layout: one narrow app column with five sections (a bottom pill on phones, tabs above 640px). Today is a time-ordered
    list hung on a rail that carries the day's light from dawn to night. */
 :root {
   /* Superman palette: navy ink, red accent, yellow highlight, blue for done.
@@ -198,11 +198,9 @@
     z-index: 8;
     max-width: 480px;
     margin: 0 auto;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: 4px;
-    padding: 6px;
+    display: flex;
+    gap: 2px;
+    padding: 5px;
     background: #0d1b3d;
     border: 1px solid #24345a;
     border-radius: 28px;
@@ -211,10 +209,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    flex: 1 1 auto;
     min-height: 44px;
+    padding: 0 8px;
     border-radius: 22px;
     color: #c9d3ea;
-    font-size: var(--text-body-sm);
+    /* Five labels share a 360px phone: "Progress" and "Protocols" need the smaller size. */
+    font-size: var(--text-sm);
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
@@ -257,6 +258,7 @@
       border-radius: 0;
     }
     .sections a {
+      flex: none;
       min-height: 0;
       border-radius: 0;
       border-bottom: 3px solid transparent;

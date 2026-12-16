@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGES = ["/", "/train/", "/eat/", "/protocols/", "/protocol/food/", "/protocol/sigh/", "/supplements/", "/about/", "/privacy/", "/terms/"];
+const PAGES = ["/", "/train/", "/eat/", "/progress/", "/protocols/", "/protocol/food/", "/protocol/sigh/", "/supplements/", "/about/", "/privacy/", "/terms/"];
 
 /** Open a page and wait until its scripts have attached, so input is not lost. Buttons that need the stored state start disabled. */
 async function open(page: Page, path: string) {
@@ -195,7 +195,7 @@ test("protocols list shows today's done markers", async ({ page }) => {
 test("phones: the sections float at the bottom and never cover the page end", async ({ page }) => {
   await page.goto("/protocol/food/");
   const nav = page.getByRole("navigation", { name: "Sections" });
-  await expect(nav.getByRole("link")).toHaveText(["Today", "Train", "Eat", "Protocols"]);
+  await expect(nav.getByRole("link")).toHaveText(["Today", "Train", "Eat", "Progress", "Protocols"]);
   await expect(nav.getByRole("link", { name: "Protocols" })).toHaveAttribute("aria-current", "page");
   const box = (await nav.boundingBox())!;
   expect(box.y + box.height).toBeGreaterThan(740 - 40);
@@ -231,6 +231,7 @@ test("discoverability: robots, sitemap, manifest, llms.txt, security.txt and can
   expect(sitemap).toContain(`<loc>${SITE}/protocol/food/</loc>`);
   expect(sitemap).toContain(`<loc>${SITE}/privacy/</loc>`);
   expect(sitemap).toContain(`<loc>${SITE}/eat/</loc>`);
+  expect(sitemap).toContain(`<loc>${SITE}/progress/</loc>`);
 
   const manifest = await (await request.get("/manifest.webmanifest")).json();
   expect(manifest).toMatchObject({ short_name: "Uberman", start_url: "/", display: "standalone" });

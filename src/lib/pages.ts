@@ -7,6 +7,7 @@ export function publicPaths(): string[] {
     "/",
     "/train/",
     ...(EAT_LIVE ? ["/eat/"] : []),
+    "/progress/",
     "/protocols/",
     ...protocols.map((p) => "/protocol/" + p.slug + "/"),
     "/supplements/",

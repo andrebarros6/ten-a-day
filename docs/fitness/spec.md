@@ -54,7 +54,7 @@ V1 has 8 onboarding steps and 9 main screens. The mockup covers the ones marked 
 | M3 | Session logger | Exercise, target sets x reps and RIR, last time, suggested load, log reps and RIR, swap button | Yes |
 | M4 | Exercise swap | Same movement pattern, filtered by equipment | No |
 | M5 | Eat | Calories and macro rings, meals logged, training-day vs rest-day target | Yes |
-| M6 | Progress | Body fat path to target, 7-day weight average, waist, strength trend | Yes |
+| M6 | Progress | Body fat path to target, 7-day weight average, waist, strength trend, past 2-week checks | Yes |
 | M7 | Weekly check-in | Weight, waist, optional body fat reading, same device and time (built as the weigh-in on Eat) | No |
 | M8 | Recalibration | Every 2 weeks: what changed and why (new calories, diet break offer), shown on Eat | No |
 | M9 | Settings | Goal, target, equipment, days, units, delete data | No |
@@ -85,6 +85,13 @@ The goal preset sets the numbers; the structure is shared. Defaults below take t
 - Scale users enter body fat at each weigh-in; everyone can enter a waist.
 
 **Keep my weight** (decided 16 December 2026). A fifth pace for fat loss, for recomposition: calories at maintenance, protein at 2.2 g/kg, the target is body fat only with no finish date. The check keeps weight steady and a waist or body fat drop stops a cut. The screen says it works best for people new to lifting, returning to it, or with more body fat, and is very slow for lean, trained people.
+
+**Progress** (built 16 December 2026, the fifth tab between Eat and Protocols). It stores nothing; it reads the weigh-ins, the checks and the logged sets:
+- Weight, waist and body fat as 7-day averages, with each day's reading as a faint dot.
+- Body fat comes from the same source as the plan: the scale reading for scale users, the waist (RFM) for waist users, so the two never mix into one line.
+- The body fat path to target assumes all loss is fat at the chosen pace, from the day the current answers were given (a change of answers restarts it, like the check). "Keep my weight" has no path, only the target line.
+- Strength is the estimated 1-rep max of the best set each session (Epley, reps over 12 count as 12) for squat, bench, deadlift and overhead press. Plans without them show the most-logged multi-joint moves; bodyweight moves show best reps.
+- Hidden when the health check turned off the deficit: then Progress shows training only.
 
 **Readiness from Uberman.** Three or more nights in a row with the sleep protocol unticked, or a 7-day score under 5: hold loads, cut 1 set per exercise, and slow the pace to 0.5% a week until it recovers.
 

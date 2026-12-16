@@ -21,12 +21,13 @@ export function Streak() {
   );
 }
 
-/* Four sections (spec.md, Decisions 2026-12-14): a floating pill at the bottom on phones,
+/* Five sections (spec.md, Decisions 2026-12-14; Progress added 16 Dec 2026): a floating pill at the bottom on phones,
    tabs under the header on wider screens. One element; globals.css (.sections) does both. */
 const SECTIONS = [
   { href: "/", label: m.nav.today, match: (p: string) => p === "/" },
   { href: "/train/", label: m.nav.train, match: (p: string) => p === "/train/" },
   ...(EAT_LIVE ? [{ href: "/eat/", label: m.nav.eat, match: (p: string) => p === "/eat/" }] : []),
+  { href: "/progress/", label: m.nav.progress, match: (p: string) => p === "/progress/" },
   {
     href: "/protocols/",
     label: m.nav.protocols,

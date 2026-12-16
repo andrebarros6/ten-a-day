@@ -4,6 +4,7 @@
     "today": "Today",
     "train": "Train",
     "eat": "Eat",
+    "progress": "Progress",
     "protocols": "Protocols",
     "supplements": "Supplements",
     "about": "About"
@@ -654,6 +655,80 @@
         "at": "{what} at {meal}",
         "tick": "Protein at your three meals, plus one walk, ticks {protocol} on Today. Plants are worth ticking too."
       }
+    }
+  },
+  "progress": {
+    "title": "Progress",
+    "intro": "How your body and your lifts are changing, from what you log on Eat and Train. Read the trend over weeks, not one day.",
+    "needTrain": "Set up your training plan first: Progress reads your goal and units from it.",
+    "needTrainLink": "Set up Train",
+    "noBody": "Set up the body plan on Eat to follow your weight, waist and body fat here.",
+    "noBodyLink": "Open Eat",
+    "health": "Your health answers turned off weigh-ins and calorie checks, so Progress shows your training only.",
+    "noWeighs": "No weigh-ins yet. Log one on Eat, ideally 3 or more a week, at the same time of day.",
+    "noWeighsLink": "Log a weigh-in",
+    "fat": {
+      "title": "Body fat",
+      "now": "About {bf}",
+      "nowSub": "7-day average, {date}",
+      "start": "{bf}",
+      "startSub": "At the start, {date}",
+      "path": "Target {target} by {date}, at {pace} of your weight a week.",
+      "recomp": "Target {target}, keeping your weight: no finish date, so the target is the line to reach.",
+      "noPath": "Target {target}.",
+      "plannedNow": "The plan expected about {bf} today.",
+      "scale": "From your scale readings. Home scales can be off by a few points and swing with water, so watch the line, not one reading.",
+      "waist": "Estimated from your waist and height (RFM), about 5 points either way. Good for the trend, not an exact number.",
+      "none": "No body fat readings yet. Add one to a weigh-in on Eat to start this line.",
+      "noneWaist": "No waist readings yet. Add your waist to a weigh-in on Eat to start this line.",
+      "target": "Target {v}",
+      "aria": "Body fat"
+    },
+    "weight": {
+      "title": "Weight",
+      "nowSub": "7-day average, {date}",
+      "since": "{d} since you started on {date}.",
+      "rate": "Last 2 weeks: {rate} a week, against a plan of {planned}.",
+      "rateHold": "Last 2 weeks: {rate} a week, against a plan of no change.",
+      "aria": "Weight, 7-day average"
+    },
+    "waist": {
+      "title": "Waist",
+      "since": "{d} since {date}.",
+      "aria": "Waist, 7-day average"
+    },
+    "strength": {
+      "title": "Strength",
+      "note": "Estimated 1-rep max from your best set each session (Epley formula). A trend, not a test of your max.",
+      "noteReps": "Bodyweight moves show the most reps in one set.",
+      "empty": "No sessions logged yet. Your main lifts show here after the first one.",
+      "emptyLink": "Open Train",
+      "load": "{v} est. max",
+      "reps": "{v} reps",
+      "since": "{d} since {date}",
+      "first": "First logged {date}",
+      "spark": "{name}: from {a} to {b}"
+    },
+    "checks": {
+      "title": "2-week checks",
+      "first": "Your first check is on {date}. It compares your last two weeks of weigh-ins and adjusts calories if needed.",
+      "next": "Next check: {date}.",
+      "onTrack": "On plan",
+      "down": "Calories down {n}",
+      "up": "Calories up {n}",
+      "held": "Held: waist or body fat down",
+      "few": "Not enough weigh-ins",
+      "floored": "Held at resting energy",
+      "kcal": "{kcal} kcal"
+    },
+    "chart": {
+      "average": "7-day average",
+      "planned": "Planned",
+      "plannedThen": "Plan: {v}",
+      "today": "Today",
+      "table": "Show the numbers",
+      "date": "Date",
+      "aria": "{what}: {value} on {date}. Use the left and right arrow keys to read each day."
     }
   }
 }

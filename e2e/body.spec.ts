@@ -415,3 +415,71 @@ test("keep my weight: maintenance calories, today's weight as the target, no fin
   await page.reload();
   await expect(page.getByTestId("kcal-left")).toHaveText("2,850");
 });
+
+/* Progress: what Eat and Train stored, as trends. */
+
+test("progress: points to Train, then Eat, before there is anything to show", async ({ page }) => {
+  await page.goto("/progress/");
+  await expect(page.getByRole("heading", { name: "Progress", level: 1 })).toBeVisible();
+  await expect(page.locator("main")).toContainText("Set up your training plan first");
+  await trainFor(page, "fatloss");
+  await page.goto("/progress/");
+  await expect(page.locator("main")).toContainText("Set up the body plan on Eat");
+  await expect(page.getByTestId("progress-strength")).toContainText("No sessions logged yet.");
+  await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Progress" })).toHaveAttribute("aria-current", "page");
+});
+
+test("progress: body fat against its path, weight, waist, checks and lifts", async ({ page }) => {
+  await page.clock.setFixedTime(START);
+  await setUpExample(page);
+  await page.goto("/progress/");
+  // Before any weigh-in: the starting reading and the path.
+  const fat = page.getByTestId("progress-fat");
+  await expect(fat).toContainText("26.0%");
+  await expect(fat).toContainText(/Target 16% by \d{1,2} \w{3} 2027, at 0\.75% of your weight a week\./);
+  await expect(page.getByTestId("progress-weight")).toContainText("No weigh-ins yet.");
+  await expect(page.getByTestId("progress-checks")).toContainText("Your first check is on 31 Dec 2026.");
+
+  await page.goto("/privacy/");
+  await page.evaluate(() => {
+    const b = JSON.parse(localStorage.getItem("tenaday.body.v1")!);
+    const d0 = Date.parse("2026-12-17T12:00:00Z");
+    for (let i = 0; i < 14; i++)
+      b.weights[new Date(d0 + i * 864e5).toISOString().slice(0, 10)] = { kg: 92 - i * 0.05, waistCm: 100 - i * 0.1, bf: 0.26 - i * 0.001 };
+    localStorage.setItem("tenaday.body.v1", JSON.stringify(b));
+    const tr = JSON.parse(localStorage.getItem("tenaday.train.v1")!);
+    const set = (kg: number, reps: number) => ({ ex: "Squat", n: 1, kg, reps, rir: 2 });
+    tr.sessions = [
+      { id: "a", date: "2026-12-18", day: 0, name: "A", readiness: "green", sets: [set(100, 5)] },
+      { id: "b", date: "2026-12-22", day: 0, name: "A", readiness: "green", sets: [set(102.5, 5)] },
+    ];
+    localStorage.setItem("tenaday.train.v1", JSON.stringify(tr));
+  });
+  // Opening Eat on the 14th day runs the check, which Progress then lists.
+  await page.clock.setFixedTime(at(14));
+  await page.goto("/eat/");
+  await expect(page.getByTestId("check")).toBeVisible();
+  await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Progress" }).click();
+
+  await expect(fat).toContainText("About 25.0%");
+  await expect(fat).toContainText("The plan expected about");
+  await expect(fat).toContainText("Home scales can be off by a few points");
+  const weight = page.getByTestId("progress-weight");
+  await expect(weight).toContainText("91.5 kg");
+  await expect(weight).toContainText("−0.5 kg since you started on 17 Dec 2026.");
+  await expect(weight).toContainText("Last 2 weeks: −0.27 kg a week, against a plan of −0.69 kg.");
+  await expect(page.getByTestId("progress-waist")).toContainText("−1.0 cm since 17 Dec 2026.");
+  await expect(page.getByTestId("progress-checks")).toContainText(/31 Dec 2026 · .+\d kcal/);
+  const lifts = page.getByTestId("progress-strength");
+  await expect(lifts).toContainText("Squat");
+  await expect(lifts).toContainText("119.5 kg est. max");
+  await expect(lifts).toContainText("+3 kg since 18 Dec 2026");
+
+  // The chart reads out the day under the crosshair, from the keyboard too.
+  const chart = weight.getByRole("img", { name: /^Weight, 7-day average: 91\.5 kg on 30 Dec/ });
+  await chart.focus();
+  await page.keyboard.press("Home");
+  await expect(weight.locator("[aria-live]")).toHaveText("17 Dec: 92.0 kg");
+  await weight.getByText("Show the numbers").click();
+  await expect(weight.getByRole("table")).toContainText("17 Dec 2026");
+});

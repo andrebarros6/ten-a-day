@@ -22,6 +22,7 @@ export function GET() {
     `- [Today](${SITE_URL}/): the daily checklist, timed from your wake and bed times`,
     `- [Workouts](${SITE_URL}/train/): a training plan and session log`,
     ...(EAT_LIVE ? [`- [Eat](${SITE_URL}/eat/): calorie and protein targets from your body and goal, and a simple meal log`] : []),
+    `- [Progress](${SITE_URL}/progress/): weight and waist trends, body fat against its target, and strength per main lift`,
     `- [${m.supplements.title}](${SITE_URL}/supplements/): ${m.supplements.lede}`,
     `- [${m.about.title}](${SITE_URL}/about/): sources and evidence ratings`,
     `- [Privacy](${SITE_URL}/privacy/) and [Terms](${SITE_URL}/terms/)`,
