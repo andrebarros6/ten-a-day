@@ -196,7 +196,7 @@
         "title": "What is stored",
         "body": [
           "Your wake time, your bed time and which protocols you ticked on which day, for up to 180 days. Your training setup (goal, equipment, schedule, age, sex and any best sets you enter) and the sets you log. Your theme choice. A random code for your share link, and the code of the link you arrived through if there was one.",
-          "If you set up the body plan: your sex, age, height, weight, body fat reading or waist size, usual daily steps, body fat target and pace, your answers to the health check, the meals you log (name, calories and grams) and your after-meal walks for up to 120 days, and your weigh-ins (weight and waist) for up to 400 days with the results of each 2-week check.",
+          "If you set up the body plan: your sex, age, height, weight, body fat reading or waist size, usual daily steps, body fat target and pace, your answers to the health check, the meals you log (name, calories and grams) and your after-meal walks for up to 120 days, and your weigh-ins (weight, waist and body fat) for up to 400 days with the results of each 2-week check.",
           "All of it is kept in this browser's local storage. None of it is sent to a server."
         ]
       },
