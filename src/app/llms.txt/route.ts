@@ -1,6 +1,6 @@
 import { meta, protocols } from "@/lib/content";
 import { m } from "@/lib/labels";
-import { SITE_URL } from "@/lib/site";
+import { EAT_LIVE, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -21,6 +21,7 @@ export function GET() {
     "",
     `- [Today](${SITE_URL}/): the daily checklist, timed from your wake and bed times`,
     `- [Workouts](${SITE_URL}/train/): a training plan and session log`,
+    ...(EAT_LIVE ? [`- [Eat](${SITE_URL}/eat/): calorie and protein targets from your body and goal, and a simple meal log`] : []),
     `- [${m.supplements.title}](${SITE_URL}/supplements/): ${m.supplements.lede}`,
     `- [${m.about.title}](${SITE_URL}/about/): sources and evidence ratings`,
     `- [Privacy](${SITE_URL}/privacy/) and [Terms](${SITE_URL}/terms/)`,
