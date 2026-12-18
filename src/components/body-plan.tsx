@@ -23,11 +23,13 @@ import {
 } from "@/lib/body/profile";
 import type { Setup, Units } from "@/lib/train/engine";
 import { calibrated } from "@/lib/body/calibrate";
+import { stepOptions } from "@/lib/body/ask";
 import { checkIfDue, saveProfile, useBody } from "./body-store";
 import { BreakNote, CheckCard, WeighIn } from "./checkin";
 import { EatToday } from "./eat";
 import { useTenADay } from "./store";
 import { useTraining } from "./train-store";
+import { AskAI, WhatIf, whatIfLines } from "./ask-ai";
 import { Button } from "./ui/button";
 
 const B = m.body;
@@ -715,6 +717,29 @@ function PlanBody({ profile, setup, plan, delta = 0 }: { profile: Profile; setup
             ? P.healthCut
             : P.surplus;
   const signed = (x: number) => (x > 0 ? "+" : x < 0 ? "−" : "") + n0(Math.abs(x));
+  const rows: [string, string][] = [
+    [profile.source === "scale" ? P.restingLean : P.restingBasic, n0(roundKcal(plan.resting))],
+    [t(P.factor, { factor: plan.factor, days: setup.days, steps: stepsLabel }), n0(roundKcal(plan.maintenance))],
+    [adjustLabel, signed(roundKcal(plan.kcal - delta) - roundKcal(plan.maintenance))],
+    ...(Math.round(delta) !== 0 ? [[m.body.eat.check.fromChecks, signed(kcal - roundKcal(plan.kcal - delta))] as [string, string]] : []),
+  ];
+  const options = stepOptions(toPlanInput(profile, setup), delta);
+  const whatIf = whatIfLines(options, profile.steps);
+  const u = setup.units;
+  const askParts = {
+    about: [
+      P.aboutSex[profile.sex] + ", " + t(P.aboutAge, { age: profile.age }),
+      Math.round(lengthIn(profile.heightCm, u)) + " " + lenUnit(u) + ", " + kgLabel(profile.weightKg, u),
+      ...(bf != null ? [t(P.aboutBodyFat, { pct: pct(bf), source: P.fatSource[profile.source] })] : []),
+      t(P.aboutTraining, { days: setup.days, steps: stepsLabel }),
+      t(P.aboutGoal, { goal: sub }),
+    ],
+    rows,
+    total: P.daily + ": " + n0(kcal) + " " + P.kcalUnit,
+    macros: `${P.protein} ${roundG(plan.protein)} g · ${P.fat.toLowerCase()} ${roundG(plan.fat)} g · ${P.carbs.toLowerCase()} ${roundG(plan.carbs)} g`,
+    whatIf: whatIf.lines,
+    notes: [...(plan.outcome.maintenanceOnly ? [P.flaggedNote] : []), ...(whatIf.capNote ? [whatIf.capNote] : [])],
+  };
 
   return (
     <div className="grid gap-4">
@@ -748,12 +773,7 @@ function PlanBody({ profile, setup, plan, delta = 0 }: { profile: Profile; setup
       <div>
         <span className="label mb-1.5 block">{P.how}</span>
         <dl className="text-sm">
-          {[
-            [profile.source === "scale" ? P.restingLean : P.restingBasic, n0(roundKcal(plan.resting))],
-            [t(P.factor, { factor: plan.factor, days: setup.days, steps: stepsLabel }), n0(roundKcal(plan.maintenance))],
-            [adjustLabel, signed(roundKcal(plan.kcal - delta) - roundKcal(plan.maintenance))],
-            ...(Math.round(delta) !== 0 ? [[m.body.eat.check.fromChecks, signed(kcal - roundKcal(plan.kcal - delta))]] : []),
-          ].map(([k, v]) => (
+          {rows.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-3 border-b border-line py-1.5">
               <dt>{k}</dt>
               <dd className="mono">{v}</dd>
@@ -766,6 +786,8 @@ function PlanBody({ profile, setup, plan, delta = 0 }: { profile: Profile; setup
         </dl>
       </div>
       <p className="note leading-normal">{P.note}</p>
+      <WhatIf options={options} current={profile.steps} days={setup.days} />
+      <AskAI parts={askParts} />
     </div>
   );
 }

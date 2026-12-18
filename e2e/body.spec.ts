@@ -56,6 +56,23 @@ test("fat loss: the worked example gives 2,090 kcal and survives a reload", asyn
   await expect(main).toContainText("202 g");
   await expect(main).toContainText("58 g");
   await expect(main).toContainText("190 g");
+
+  // What if: more steps raise the target until 3 training days cap the level.
+  const whatIf = page.getByTestId("what-if");
+  await expect(whatIf).toContainText("2,370");
+  await expect(whatIf).toContainText("(+280)");
+  await expect(main).toContainText("From 7,500 to 10,000 steps up, your 3 training days set the level");
+
+  // Ask Claude opens a new chat with the plan in the prompt box; health answers stay out.
+  const ask = page.getByTestId("ask-claude");
+  await expect(ask).toHaveAttribute("target", "_blank");
+  const href = (await ask.getAttribute("href"))!;
+  expect(href.startsWith("https://claude.ai/new?q=")).toBe(true);
+  const prompt = decodeURIComponent(href.split("?q=")[1]);
+  expect(prompt).toContain("Daily target: 2,090 kcal a day");
+  expect(prompt).toContain("5,000 to 7,500 steps: 2,090 kcal (yours)");
+  expect(prompt).not.toMatch(/pregnan|eating disorder/i);
+
   await page.getByRole("button", { name: "Start the plan" }).click();
   await page.reload();
   await expect(main).toContainText("2,090");

@@ -10,6 +10,7 @@ These were agreed with the owner after the brief was written. Where they differ 
 - **Open source.** The code is public on GitHub under the MIT licence so anyone can run their own copy.
 - **Static export.** The app builds to plain files that any static host can serve.
 - **Privacy by construction.** Nothing a user enters leaves their device. Page views are counted with cookieless Vercel Web Analytics (path only, query string dropped); no logged data is ever sent.
+- **Ask your AI (added 18 December 2026).** Under the plan, "Ask Claude" opens `claude.ai/new?q=…` with the plan's inputs, its working and the same plan at each step band, ready for the user's own question; "Copy for any AI" puts the same text on the clipboard. This is the one place data leaves the device, and only when the user presses it and only to their own account. Health answers, meals and weigh-ins are never in the text. Hidden when numbers are hidden (eating disorder answer). No in-app chat or server-side AI: that would need a backend and send health data to a third party the owner chose. A "what if you walked more" table under the plan shows the target at each step band.
 
 ## Decisions 2026-10-21
 

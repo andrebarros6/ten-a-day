@@ -229,6 +229,13 @@
         "body": [
           "The share text is copied to your clipboard and goes only where you paste it. It contains your score, your streak and your share code."
         ]
+      },
+      {
+        "title": "Asking an AI about your plan",
+        "body": [
+          "Under your plan, Ask Claude opens a new chat on claude.ai with your plan already typed in, and Copy for any AI puts the same text on your clipboard. Nothing is sent unless you press one, and then only to the AI account you choose, under that service's own privacy policy. Claude does not send the text until you press send there.",
+          "The text contains your sex, age, height, weight, body fat, usual steps, training days, goal, calorie and macro targets and how they were worked out. It never contains your health check answers, meals, weigh-ins or share code."
+        ]
       }
     ],
     "deleteTitle": "Delete your data",
@@ -559,7 +566,26 @@
       "habitsNote": "For any change to how you eat, a doctor or dietitian who knows you is the right guide.",
       "button": "Start the plan",
       "edit": "Change my answers",
-      "saved": "Plan saved."
+      "saved": "Plan saved.",
+      "whatIf": "If you walked more",
+      "whatIfHint": "The same plan with other daily steps. Walking more raises what you burn, so the target rises with it.",
+      "yours": "yours",
+      "stepsCap": "From {band} steps up, your {days} training days set the level, so more steps don't change the target. More training days would.",
+      "stepsWord": "steps",
+      "ask": "Ask your AI about this plan",
+      "askHint": "Opens a new chat with your plan and how it was worked out, ready for your question. Nothing is sent until you press the button, and then only to your own account. Your health answers are left out.",
+      "askClaude": "Ask Claude",
+      "askCopy": "Copy for any AI",
+      "askCopied": "Copied. Paste it into ChatGPT, Gemini or any other AI.",
+      "askSelected": "Selected. Copy it with Ctrl+C or ⌘C.",
+      "aboutSex": { "male": "Man", "female": "Woman" },
+      "aboutAge": "{age} years old",
+      "aboutTraining": "Trains {days} days a week; usually {steps} steps a day",
+      "aboutGoal": "Goal: {goal}",
+      "aboutBodyFat": "Body fat {pct} ({source})",
+      "fatSource": { "scale": "from a scale or scan", "waist": "estimated from waist" },
+      "flaggedNote": "The app's health check kept my plan at maintenance, with no deficit.",
+      "capNote": "The app says that from {band} steps up, training days set the level instead."
     },
     "eat": {
       "dateWeek": "{date} · week {week}",
