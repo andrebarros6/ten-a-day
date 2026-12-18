@@ -14,6 +14,14 @@ test("opens offline once visited: pages, reloads and section links", async ({ pa
   await expect
     .poll(() => page.evaluate(async () => !!(await caches.match("/protocols/"))), { timeout: 15000 })
     .toBe(true);
+  // ...and the styles and fonts those pages use, found by reading them.
+  const saved = await page.evaluate(async () => {
+    const urls: string[] = [];
+    for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) urls.push(r.url);
+    return urls;
+  });
+  expect(saved.some((u) => u.endsWith(".css"))).toBe(true);
+  expect(saved.some((u) => u.endsWith(".woff2"))).toBe(true);
 
   await context.setOffline(true);
 
