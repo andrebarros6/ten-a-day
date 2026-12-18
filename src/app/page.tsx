@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DayList, RhythmChart, ScoreBlock, ShareBlock, TimeInputs } from "@/components/today";
+import { InstallHint } from "@/components/pwa";
 import { ReadinessNote } from "@/components/today-cards";
 import { meta } from "@/lib/content";
 import { m } from "@/lib/labels";
@@ -20,6 +21,7 @@ export default function TodayPage() {
       </div>
       <ScoreBlock />
       <ShareBlock />
+      <InstallHint />
       <p className="note">{m.today.saved}</p>
     </section>
   );

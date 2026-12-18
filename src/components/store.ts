@@ -9,6 +9,7 @@ import { localStore, parseState, REF_KEY, resolveReferral, STATE_KEY, THEME_KEY,
 import { isTime } from "@/lib/time";
 import { TRAIN_KEY } from "@/lib/train/log";
 import { DEFAULT_STATE, type State } from "@/lib/types";
+import { INSTALL_KEY } from "@/lib/install";
 
 /* One client-side store for the whole app. State lives in localStorage; the server
    and the first client render both see the defaults, then the stored state arrives. */
@@ -100,6 +101,7 @@ export function clearAll() {
     localStorage.removeItem(TRAIN_KEY);
     localStorage.removeItem(BODY_KEY);
     localStorage.removeItem(FOOD_KEY);
+    localStorage.removeItem(INSTALL_KEY);
   } catch {}
   window.dispatchEvent(new Event("tenaday:cleared"));
   document.documentElement.removeAttribute("data-theme");

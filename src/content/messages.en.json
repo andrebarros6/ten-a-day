@@ -92,6 +92,14 @@
       "open": "Open Eat"
     }
   },
+  "install": {
+    "label": "Keep it on your home screen",
+    "body": "It opens full screen like an app, and works with no signal.",
+    "button": "Install Uberman",
+    "iosSteps": "Tap the Share button, then Add to Home Screen.",
+    "iosData": "On iPhone and iPad the home screen app keeps its own data, apart from the browser. What you've ticked here stays here, so install it before you start.",
+    "dismiss": "Not now"
+  },
   "share": {
     "label": "Share today",
     "copy": "Copy result",
@@ -197,7 +205,8 @@
         "body": [
           "Your wake time, your bed time and which protocols you ticked on which day, for up to 180 days. Your training setup (goal, equipment, schedule, age, sex and any best sets you enter) and the sets you log. Your theme choice. A random code for your share link, and the code of the link you arrived through if there was one.",
           "If you set up the body plan: your sex, age, height, weight, body fat reading or waist size, usual daily steps, body fat target and pace, your answers to the health check, the meals you log (name, calories and grams) and your after-meal walks for up to 120 days, and your weigh-ins (weight, waist and body fat) for up to 400 days with the results of each 2-week check.",
-          "All of it is kept in this browser's local storage. None of it is sent to a server."
+          "All of it is kept in this browser's local storage. None of it is sent to a server.",
+          "So the app opens with no signal, the browser also keeps a copy of the app's own pages and files. That copy has none of your data in it, and it is replaced when the app is updated. If you dismiss the install suggestion on Today, that choice is stored too."
         ]
       },
       {

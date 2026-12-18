@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/goo
 import Link from "next/link";
 import { Sections, Streak } from "@/components/chrome";
 import { Logo } from "@/components/logo";
+import { RegisterSW } from "@/components/pwa";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { VisitorCount } from "@/components/visitor-count";
 import { meta } from "@/lib/content";
@@ -86,6 +87,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </footer>
         </div>
         <VisitorCount />
+        <RegisterSW />
       </body>
     </html>
   );
